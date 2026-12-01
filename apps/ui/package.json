@@ -18,6 +18,7 @@
 		"@hookform/resolvers": "^3.10.0",
 		"@pcgl-daco/data-model": "workspace:^",
 		"@pcgl-daco/validation": "workspace:^",
+		"@repo/ui": "https://github.com/Pan-Canadian-Genome-Library/pcgl-common-react-components/releases/download/%40repo%2Fui%400.3.0/repo-ui-0.3.0.tgz",
 		"@tanstack/react-query": "^5.63.0",
 		"@types/react-signature-canvas": "^1.0.7",
 		"antd": "^5.29.3",
