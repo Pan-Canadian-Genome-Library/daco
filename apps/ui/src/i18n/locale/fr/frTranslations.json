@@ -1,4 +1,25 @@
 {
+	"footer": {
+		"meta": {
+			"fundingTitle": "Remerciements aux bailleurs de fonds",
+			"cihrSupport": "Le PGCCP est soutenu par les Instituts de recherche en santé du Canada (IRSC)."
+		},
+		"section": {
+			"support": "Soutien",
+			"pcgl": "PGCCP",
+			"legal": "Juridique"
+		},
+		"label": {
+			"contact": "Contactez-nous",
+			"policies": "Politiques et lignes directrices",
+			"helpGuides": "Guides d'aide",
+			"controlledDataUsers": "Utilisateurs de données contrôlées",
+			"pcglWebsite": "Site Web du PGCCP",
+			"dataPlatform": "Plateforme de données",
+			"privacy": "Politique de confidentialité",
+			"termsConditions": "Termes et conditions"
+		}
+	},
 	"global": {
 		"login": {
 			"loggingIn": "Connexion en cours..."

@@ -16,171 +16,55 @@
  * IN CONTRACT, STRICT LIABILITY, OR TORT (INCLUDING NEGLIGENCE OR OTHERWISE) ARISING IN
  * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
+import '@repo/ui/header/styles.css';
 
-import { Col, ConfigProvider, Flex, Grid, Image, Layout, Row, Typography, theme } from 'antd';
+import PCGL_FOOTER from '@/assets/pcgl-logo-footer.png';
+import { pcglColours } from '@/providers/ThemeProvider';
+import { FooterContainer, FooterNavItems } from '@repo/ui';
+import { Image, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
-import PCGL_FOOTER_CIHR from '@/assets/pcgl-logo-footer-cihr.png';
-import PCGL_FOOTER from '@/assets/pcgl-logo-footer.png';
-
-import { contentWrapperStyles } from '@/components/layouts/ContentWrapper';
-import { pcglFooterTheme } from '@/providers/ThemeProvider';
-
-const { Footer } = Layout;
-const { Text, Link } = Typography;
-const { useToken } = theme;
-const { useBreakpoint } = Grid;
-interface LinkType {
-	name: string;
-	href?: string;
-}
+const { Link } = Typography;
 
 const FooterComponent = () => {
 	const { t: translate } = useTranslation();
-	const { token } = useToken();
-	const breakpoints = useBreakpoint();
-
-	const pcglLinks: LinkType[] = [
+	const pcglLinks: FooterNavItems[] = [
 		{
-			name: translate('links.contact'),
-			href: 'mailto:' + import.meta.env.VITE_HELP_DESK_EMAIL,
+			title: 'support',
+			items: [
+				{ label: 'contact', href: `mailto:${import.meta.env.VITE_HELP_DESK_EMAIL}` },
+				{ label: 'helpGuides', href: '' },
+				{ label: 'controlledDataUsers', href: '' },
+			],
 		},
 		{
-			name: translate('links.policies'),
+			title: 'pcgl',
+			items: [
+				{ label: 'pcglWebsite', href: '' },
+				{ label: 'dataPlatform', href: '' },
+			],
 		},
 		{
-			name: translate('links.helpGuides'),
-		},
-		{
-			name: translate('links.controlledDataUsers'),
-		},
-		{
-			name: translate('links.pcglWebsite'),
-		},
-		{
-			name: translate('links.dataPlatform'),
-		},
-		{
-			name: translate('links.privacy'),
-		},
-		{
-			name: translate('links.termsConditions'),
-		},
-		{
-			name: translate('links.publicationPolicy'),
+			title: 'legal',
+			items: [
+				{ label: 'policies', href: '' },
+				{ label: 'privacy', href: '' },
+				{ label: 'termsConditions', href: '' },
+				{ label: 'publicationPolicy', href: '' },
+			],
 		},
 	];
-
-	const linkStyle: React.CSSProperties = {
-		textAlign: 'left',
-		textWrap: 'nowrap',
-	};
-
-	const complianceTextStyle: React.CSSProperties = {
-		textAlign: 'start',
-		alignSelf: 'center',
-		width: '100%',
-	};
-
-	const footerStyle: React.CSSProperties = {
-		alignItems: 'center',
-		display: 'flex',
-		flexDirection: breakpoints.lg ? 'row' : 'column',
-		gap: breakpoints.lg ? '0rem' : token.paddingXL,
-		justifyItems: 'center',
-		padding: breakpoints.lg ? token.Layout?.footerPadding : `2rem 1.75rem`,
-		width: '100%',
-	};
-
-	const logoStyles: React.CSSProperties = {
-		margin: (() => {
-			if (breakpoints.lg) {
-				return 'auto 0';
-			}
-			if (breakpoints.xl) {
-				return '0 -8rem 0 0';
-			}
-			return '1rem auto';
-		})(),
-	};
-
 	return (
-		<ConfigProvider theme={pcglFooterTheme}>
-			<Footer style={footerStyle}>
-				{breakpoints.lg ? (
-					<Flex justify="space-around" style={{ width: '100%' }} gap={30}>
-						<Flex vertical style={{ width: '100%' }}>
-							<Flex justify={'start'} gap={'40px'}>
-								<Link target="_blank" style={logoStyles} tabIndex={0}>
-									<Image width={200} src={PCGL_FOOTER} preview={false} alt={translate('global.PCGL')} />
-								</Link>
-								<Link target="_blank" style={logoStyles} tabIndex={0}>
-									<Image width={200} src={PCGL_FOOTER_CIHR} preview={false} alt={translate('global.CIHR')} />
-								</Link>
-							</Flex>
-							<Flex vertical gap={'small'} style={{ marginTop: '15px' }}>
-								<Text style={complianceTextStyle}>{translate('global.Supported-CIHR')}</Text>
-								<Text style={complianceTextStyle}>
-									&copy; {translate('global.copyright', { date: new Date().getFullYear() })}
-								</Text>
-							</Flex>
-						</Flex>
-						<Row align={'middle'} justify={'center'} gutter={[24, 24]}>
-							{pcglLinks.map((itemLink) => (
-								<Col span={7} key={itemLink.name} md={{ flex: '33%' }} sm={{ flex: '50%' }} xs={{ flex: '50%' }}>
-									<Flex justify={'flex-start'}>
-										<Link
-											key={itemLink.name}
-											href={itemLink.href}
-											style={{ ...linkStyle }}
-											underline
-											target="_blank"
-											tabIndex={0}
-										>
-											{itemLink.name}
-										</Link>
-									</Flex>
-								</Col>
-							))}
-						</Row>
-					</Flex>
-				) : (
-					<>
-						<Flex
-							style={{ ...contentWrapperStyles, width: '100%' }}
-							flex={1}
-							gap={token.paddingMD}
-							justify={'center'}
-							vertical={true}
-						>
-							<Flex align="center" justify="center">
-								<Link target="_blank" style={logoStyles}>
-									<Image width={200} src={PCGL_FOOTER} preview={false} alt={translate('global.PCGL')} />
-								</Link>
-								<Link target="_blank" style={logoStyles}>
-									<Image width={200} src={PCGL_FOOTER_CIHR} preview={false} alt={translate('global.CIHR')} />
-								</Link>
-							</Flex>
-							<Row align={'middle'} justify={'center'} gutter={[0, token.padding]} wrap>
-								{pcglLinks.map((itemLink) => (
-									<Col span={12} key={itemLink.name} md={{ flex: '40%' }} sm={{ flex: '50%' }} xs={{ flex: '50%' }}>
-										<Flex justify={'center'}>
-											<Link key={itemLink.name} style={{ ...linkStyle, width: 100 }} underline target="_blank">
-												{itemLink.name}
-											</Link>
-										</Flex>
-									</Col>
-								))}
-							</Row>
-						</Flex>
-						<Text style={{ ...complianceTextStyle, textAlign: 'center' }}>{translate('global.Supported-CIHR')}</Text>
-						<Text style={{ ...complianceTextStyle, textAlign: 'center' }}>
-							&copy; {translate('global.copyright', { date: new Date().getFullYear() })}
-						</Text>
-					</>
-				)}
-			</Footer>
-		</ConfigProvider>
+		<FooterContainer
+			translator={translate}
+			brand={pcglColours.secondary}
+			footerItems={pcglLinks}
+			PortalBand={
+				<Link target="_blank">
+					<Image width={200} src={PCGL_FOOTER} preview={false} alt={translate('global.PCGL')} />
+				</Link>
+			}
+		/>
 	);
 };
 
