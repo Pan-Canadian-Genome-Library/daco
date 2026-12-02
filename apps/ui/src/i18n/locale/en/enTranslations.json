@@ -1,4 +1,25 @@
 {
+	"footer": {
+		"meta": {
+			"fundingTitle": "Acknowledgement of funding",
+			"cihrSupport": "PCGL is supported by the Canadian Institutes of Health Research (CIHR)."
+		},
+		"section": {
+			"support": "Support",
+			"pcgl": "PCGL",
+			"legal": "Legal"
+		},
+		"label": {
+			"contact": "Contact Us",
+			"policies": "Policies & Guidelines",
+			"helpGuides": "Help Guides",
+			"controlledDataUsers": "Controlled Data Users",
+			"pcglWebsite": "PCGL Website",
+			"dataPlatform": "Data Platform",
+			"privacy": "Privacy Policy",
+			"termsConditions": "Terms & Conditions"
+		}
+	},
 	"global": {
 		"login": {
 			"loggingIn": "Logging you in..."
@@ -96,16 +117,10 @@
 		"actionRequired": "Action Required"
 	},
 	"links": {
-		"policies": "Policies & Guidelines",
-		"helpGuides": "Help Guides",
 		"controlledDataUsers": "Controlled Data Users",
+		"helpGuides": "Help Guides",
+		"policies": "Policies & Guidelines",
 		"apply": "Apply For Access",
-		"privacy": "Privacy Policy",
-		"termsConditions": "Terms & Conditions",
-		"publicationPolicy": "Publication Policy",
-		"contact": "Contact Us",
-		"pcglWebsite": "PCGL Website",
-		"dataPlatform": "Data Platform",
 		"myApplications": "My Applications",
 		"manageApplications": "Manage Applications",
 		"admin": "Admin Dashboard",
