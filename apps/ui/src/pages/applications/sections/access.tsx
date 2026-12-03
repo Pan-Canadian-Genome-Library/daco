@@ -64,7 +64,7 @@ const AccessAgreement = () => {
 		resolver: zodResolver(agreementsSchema),
 	});
 
-	const onSubmit = () => {
+	const onSubmit = (dirty: boolean = isDirty) => {
 		const acceptedAgreements = getValues('acceptedAgreements');
 
 		if (!acceptedAgreements) {
@@ -81,7 +81,7 @@ const AccessAgreement = () => {
 				},
 				formState: {
 					...state.formState,
-					isDirty,
+					isDirty: dirty,
 				},
 			},
 		});
@@ -139,6 +139,12 @@ const AccessAgreement = () => {
 								disabled={!canEdit}
 								label={translate('data-access-section.section3.description')}
 								options={agreementOptions}
+								onChange={() => {
+									// Safari doesn't focus checkboxes on click, so the Form's onBlur never fires: save on change too.
+									if (canEdit) {
+										onSubmit(true);
+									}
+								}}
 							/>
 						</Col>
 					</Row>

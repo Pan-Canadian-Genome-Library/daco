@@ -65,7 +65,7 @@ const Appendices = () => {
 	});
 	const form = useSectionForm({ section: 'appendices', sectionVisited: state.formState.sectionsVisited.appendices });
 
-	const onSubmit = () => {
+	const onSubmit = (dirty: boolean = isDirty) => {
 		const acceptedAppendices = getValues('acceptedAppendices');
 
 		if (!acceptedAppendices) {
@@ -82,7 +82,7 @@ const Appendices = () => {
 				},
 				formState: {
 					...state.formState,
-					isDirty,
+					isDirty: dirty,
 				},
 			},
 		});
@@ -115,6 +115,12 @@ const Appendices = () => {
 							rule={rule}
 							name="acceptedAppendices"
 							disabled={!canEdit}
+							onChange={() => {
+								// Safari doesn't focus checkboxes on click, so the Form's onBlur never fires: save on change too.
+								if (canEdit) {
+									onSubmit(true);
+								}
+							}}
 							gap={50}
 							options={[
 								{
