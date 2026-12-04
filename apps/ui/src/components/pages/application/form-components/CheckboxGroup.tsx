@@ -67,7 +67,8 @@ const CheckboxGroup = <T extends FieldValues>(props: UseControllerProps<T> & Che
 								field.onChange(value);
 								props.onChange?.();
 							}}
-							style={{ width: '100%', gap: props.gap ? `${props.gap}px` : token.marginSM }}>
+							style={{ width: '100%', gap: props.gap ? `${props.gap}px` : token.marginSM }}
+						>
 							{props.options.map((checkbox) => (
 								<Row
 									key={`checkbox-${checkbox.value}`}
