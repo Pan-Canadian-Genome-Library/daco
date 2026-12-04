@@ -38,8 +38,8 @@ interface CheckboxGroup extends BasicFormFieldProps {
 	options: CheckboxGroupOptions[];
 	/**
 	 * Called after the react-hook-form value is updated, so `getValues()` already returns the new selection.
-	 * Use this to persist changes instead of relying on the parent form's `onBlur`: Safari does not focus
-	 * checkboxes on click, so blur never fires there.
+	 * A section must save its value from here, not from the parent Form's `onBlur`: Safari does not focus
+	 * checkboxes on click, so blur never fires there and the section's changes would be lost.
 	 */
 	onChange?: () => void;
 }
