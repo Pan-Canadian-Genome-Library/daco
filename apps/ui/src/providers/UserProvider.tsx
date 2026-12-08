@@ -75,9 +75,9 @@ export function UserProvider({ children }: PropsWithChildren) {
 
 	const isLoggedIn = !isLoading && !!data?.user;
 
-	// Whether a user was logged in since the page loaded: only their session can expire. The cached user is not enough
-	// to tell: when the session has expired, reloading the user (e.g. on window focus) can clear it before the 401
-	// from the session refresh arrives.
+	// Remembers that a user was logged in on this page, to show the "session expired" notice only to them, and only
+	// once (reset after the first 401). The cached user can't be used for this: another request may clear it before the
+	// 401 arrives.
 	const wasLoggedInRef = useRef(false);
 	useEffect(() => {
 		if (isLoggedIn) {
