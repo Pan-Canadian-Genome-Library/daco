@@ -17,20 +17,22 @@
  * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-import { useMutation } from '@tanstack/react-query';
+import { useMutation, useQueryClient } from '@tanstack/react-query';
 
 import { withErrorResponseHandler } from '@/api/apiUtils';
 import { fetch } from '@/global/FetchClient';
 import { ServerError } from '@/global/types';
-import { queryClient } from '@/providers/Providers';
 import type { SessionUser } from '@pcgl-daco/validation';
 
 /**
  * Reloads the logged in user's dac_authorizations from the server, which change after login
  * (e.g. when an application is approved or revoked), and updates the cached user.
- * A failed refresh keeps the cached user, so it is not surfaced to the user.
+ * A failed refresh keeps the cached user, so it is not surfaced to the user. The exception is an expired session
+ * (401), which `UserProvider` handles by logging the user out.
  */
 const useRefreshUser = () => {
+	const queryClient = useQueryClient();
+
 	return useMutation<{ user: SessionUser }, ServerError>({
 		mutationFn: async () => {
 			const response = await fetch(`/auth/user/refresh`, { method: 'POST' }).then(withErrorResponseHandler);
