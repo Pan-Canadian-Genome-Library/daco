@@ -53,11 +53,7 @@ const AccessAgreement = () => {
 		currentApplicationState: state.applicationState,
 	});
 	const form = useSectionForm({ section: 'agreement', sectionVisited: state.formState.sectionsVisited.agreement });
-	const {
-		control,
-		getValues,
-		formState: { isDirty },
-	} = useForm<Nullable<AgreementsSchemaType>>({
+	const { control, getValues } = useForm<Nullable<AgreementsSchemaType>>({
 		defaultValues: {
 			acceptedAgreements: state.fields.acceptedAgreements,
 		},
@@ -81,7 +77,7 @@ const AccessAgreement = () => {
 				},
 				formState: {
 					...state.formState,
-					isDirty,
+					isDirty: true,
 				},
 			},
 		});
@@ -96,15 +92,7 @@ const AccessAgreement = () => {
 
 	return (
 		<SectionWrapper>
-			<Form
-				form={form}
-				layout="vertical"
-				onBlur={() => {
-					if (canEdit) {
-						onSubmit();
-					}
-				}}
-			>
+			<Form form={form} layout="vertical">
 				<SectionTitle
 					textAbidesNewLines={true}
 					showLockIcon={!canEdit}
@@ -139,6 +127,12 @@ const AccessAgreement = () => {
 								disabled={!canEdit}
 								label={translate('data-access-section.section3.description')}
 								options={agreementOptions}
+								onChange={() => {
+									// Save on change, not on the Form's onBlur: Safari doesn't focus checkboxes on click, so blur never fires there.
+									if (canEdit) {
+										onSubmit();
+									}
+								}}
 							/>
 						</Col>
 					</Row>
