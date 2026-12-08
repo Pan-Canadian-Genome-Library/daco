@@ -317,7 +317,14 @@ applicationRouter.post(
 				try {
 					const applicationId = Number(request.params.applicationId);
 					const userName = getUserName(user);
-					const approverAccessToken = request.session.account?.accessToken || '';
+					// AuthZ is called with the refresh token as Bearer, the same token used to load the user from AuthZ
+					const approverAccessToken = request.session.account?.refreshToken;
+
+					if (!approverAccessToken) {
+						response.status(401).json({ error: 'UNAUTHORIZED', message: 'Approver access token is missing.' });
+						return;
+					}
+
 					const approvalResult = await approveApplication({
 						applicationId,
 						approverAccessToken,
@@ -570,10 +577,11 @@ applicationRouter.post(
 				const { revokeReason } = request.body;
 				const isChair = user.dacChair.some((dacId) => dacId === applicationResult.data.dacId);
 				const userName = getUserName(user);
-				const accessToken = request.session.account?.accessToken;
+				// AuthZ is called with the refresh token as Bearer, the same token used to load the user from AuthZ
+				const accessToken = request.session.account?.refreshToken;
 
 				if (!accessToken) {
-					response.status(401).json({ error: 'UNAUTHORIZED', message: 'Access token is missing.' });
+					response.status(401).json({ error: 'UNAUTHORIZED', message: 'Refresh token is missing.' });
 					return;
 				}
 				const result = await revokeApplication(applicationId, isChair, revokeReason, userName, accessToken);

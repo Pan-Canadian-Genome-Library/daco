@@ -1,7 +1,11 @@
 {
 	"global": {
 		"login": {
-			"loggingIn": "Connexion en cours..."
+			"loggingIn": "Connexion en cours...",
+			"sessionExpired": {
+				"title": "Votre session a expiré.",
+				"description": "Veuillez vous reconnecter pour continuer."
+			}
 		},
 		"loginError": {
 			"title": "Impossible de se connecter.",

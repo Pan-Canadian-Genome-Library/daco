@@ -94,7 +94,9 @@ export const refreshAuthZServiceToken = async () => {
  * @param token authorization token as Bearer - No token passed will remove Authorization header entirely
  * @param options optional additional request configurations for the fetch call
  *
- *
+ * A 403 response means the service token has expired: a new one is requested before retrying.
+ * A 401 response means the user's token has expired: it is returned as is, retrying would fail the same way.
+ * The user's tokens are renewed by `refreshSessionUser` before they expire.
  */
 export const fetchAuthZResource = async (resource: string, token?: string, options?: RequestInit) => {
 	const { AUTHZ_ENDPOINT, AUTHZ_SERVICE_ID, AUTHZ_FETCH_RETRIES, AUTHZ_FETCH_RETRY_DELAY_MS } = authConfig;
@@ -124,15 +126,17 @@ export const fetchAuthZResource = async (resource: string, token?: string, optio
 		await refreshAuthZServiceToken();
 	}
 
-	// Retry mechanism for authz requires to refresh service token before retying fetch call
+	// Retry mechanism for authz requires to refresh the service token before retrying the fetch call
 	let attempt = 0;
 	while (true) {
 		try {
 			const response = await _fetchFromAuthZ();
 
-			if (!response.ok && attempt < AUTHZ_FETCH_RETRIES) {
-				// Refresh Service token when Bearer is invalid
-				if (response.status === 401 || response.status === 403) {
+			// AuthZ answers 401 when the user's Bearer token has expired: retrying with the same token would fail the same way
+			if (!response.ok && response.status !== 401 && attempt < AUTHZ_FETCH_RETRIES) {
+				if (response.status === 403) {
+					// AuthZ answers 403 when the X-Service-Token has expired (ServiceTokenError)
+					logger.info(`[AUTHZ]: ${resource} returned 403. Refreshing the service token before retrying.`);
 					await refreshAuthZServiceToken();
 				}
 

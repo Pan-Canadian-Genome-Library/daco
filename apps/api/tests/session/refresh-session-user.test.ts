@@ -22,11 +22,15 @@ import { afterEach, beforeEach, describe, it, mock } from 'node:test';
 
 import { refreshSessionUser } from '@/session/refreshSessionUser.ts';
 import type { SessionAccount, SessionUser } from '@pcgl-daco/validation';
+import axios, { AxiosError, type AxiosResponse } from 'axios';
 import { type Request } from 'express';
 
 type TestSession = Pick<Request['session'], 'user' | 'account' | 'userRefreshedAt'> & { save: () => void };
 
 const START_TIME = 1_000_000;
+
+// The AuthZ client keeps its service token between tests, so every issued service token gets a unique name
+let issuedServiceTokens = 0;
 const SESSION_USER_REFRESH_INTERVAL_MS = 60_000;
 
 const staleAuthorization = {
@@ -68,7 +72,18 @@ describe('refreshSessionUser', () => {
 	// What the mocked AuthZ service returns for /user/me
 	let authZDacAuthorizations: { study_id: string; start_date: string; end_date: string }[];
 	let authZStatus: number;
+	// Bearer tokens AuthZ rejects with 401, as an expired user token
+	let expiredBearerTokens: Set<string>;
+	// Service tokens AuthZ rejects with 403, as an expired service token
+	let expiredServiceTokens: Set<string>;
+	let oidcRefreshFails: boolean;
+	// Refresh tokens the OIDC provider answers have expired
+	let expiredRefreshTokens: Set<string>;
 	let userInfoCalls: number;
+	let userInfoBearerTokens: string[];
+	let lastServiceToken: string;
+	let serviceTokenCalls: number;
+	let oidcRefreshCalls: number;
 	let saveCalls: number;
 	let session: TestSession;
 
@@ -87,7 +102,14 @@ describe('refreshSessionUser', () => {
 			},
 		];
 		authZStatus = 200;
+		expiredBearerTokens = new Set();
+		expiredServiceTokens = new Set();
+		oidcRefreshFails = false;
+		expiredRefreshTokens = new Set();
 		userInfoCalls = 0;
+		userInfoBearerTokens = [];
+		serviceTokenCalls = 0;
+		oidcRefreshCalls = 0;
 		saveCalls = 0;
 		session = {
 			user: { ...testUser },
@@ -98,15 +120,54 @@ describe('refreshSessionUser', () => {
 			},
 		};
 
-		mock.method(globalThis, 'fetch', async (input: string | URL | Request) => {
+		// OIDC provider token endpoint: each refresh returns a new token set
+		mock.method(axios, 'get', async (url: string, config?: { params?: { refresh_token?: string } }) => {
+			if (!url.endsWith('/oauth2/token')) {
+				throw new Error(`Unexpected axios call in test: ${url}`);
+			}
+			oidcRefreshCalls++;
+			if (oidcRefreshFails) {
+				throw new Error('OIDC provider unavailable');
+			}
+			if (expiredRefreshTokens.has(config?.params?.refresh_token ?? '')) {
+				const response = {
+					status: 400,
+					data: { error: 'invalid_token', error_description: 'token expired' },
+				} as AxiosResponse;
+				throw new AxiosError('Request failed with status code 400', '400', undefined, undefined, response);
+			}
+			return {
+				data: {
+					access_token: `access-token-${oidcRefreshCalls}`,
+					refresh_token: `refresh-token-${oidcRefreshCalls}`,
+					refresh_token_iat: oidcRefreshCalls + 1,
+					id_token: `id-token-${oidcRefreshCalls}`,
+				},
+			};
+		});
+
+		mock.method(globalThis, 'fetch', async (input: string | URL | Request, init?: RequestInit) => {
 			const url = String(input);
 
 			if (url.endsWith('/verify')) {
-				return jsonResponse({ token: 'test-service-token' });
+				serviceTokenCalls++;
+				issuedServiceTokens++;
+				return jsonResponse({ token: `test-service-token-${issuedServiceTokens}` });
 			}
 
 			if (url.endsWith('/user/me')) {
 				userInfoCalls++;
+				const headers = new Headers(init?.headers);
+				const bearer = headers.get('Authorization')?.replace('Bearer ', '') ?? '';
+				userInfoBearerTokens.push(bearer);
+				lastServiceToken = headers.get('X-Service-Token') ?? '';
+
+				if (expiredServiceTokens.has(headers.get('X-Service-Token') ?? '')) {
+					return jsonResponse({ error: "<class 'auth.ServiceTokenError'> Service token is not valid" }, 403);
+				}
+				if (expiredBearerTokens.has(bearer)) {
+					return jsonResponse({ title: 'Unauthorized', detail: 'The token has expired', status: 401 }, 401);
+				}
 				if (authZStatus !== 200) {
 					return jsonResponse({ message: 'AuthZ failure' }, authZStatus);
 				}
@@ -156,7 +217,8 @@ describe('refreshSessionUser', () => {
 		assert.deepStrictEqual(result.dacAuthorizations, [freshAuthorization]);
 		assert.deepStrictEqual(session.user?.dacAuthorizations, [freshAuthorization]);
 		assert.strictEqual(session.userRefreshedAt, now);
-		assert.strictEqual(saveCalls, 1);
+		// Saved once for the renewed user tokens, once for the refreshed user
+		assert.strictEqual(saveCalls, 2);
 		// The rest of the session user is left as it was
 		assert.strictEqual(result.userId, testUser.userId);
 		assert.deepStrictEqual(result.emails, testUser.emails);
@@ -210,6 +272,78 @@ describe('refreshSessionUser', () => {
 		assert.ok(result);
 		assert.deepStrictEqual(result.dacAuthorizations, [staleAuthorization]);
 		assert.strictEqual(session.userRefreshedAt, START_TIME);
-		assert.strictEqual(saveCalls, 0);
+		// Only the renewed user tokens are saved
+		assert.strictEqual(saveCalls, 1);
+	});
+
+	it('renews the user tokens before calling AuthZ and stores them in the session', async () => {
+		await refresh(START_TIME + SESSION_USER_REFRESH_INTERVAL_MS);
+
+		assert.strictEqual(oidcRefreshCalls, 1);
+		assert.deepStrictEqual(userInfoBearerTokens, ['refresh-token-1']);
+		assert.deepStrictEqual(session.account, {
+			idToken: 'id-token-1',
+			accessToken: 'access-token-1',
+			refreshToken: 'refresh-token-1',
+			refreshTokenIat: 2,
+		});
+	});
+
+	it('does not renew the user tokens within the refresh interval', async () => {
+		await refresh(START_TIME + SESSION_USER_REFRESH_INTERVAL_MS - 1);
+
+		assert.strictEqual(oidcRefreshCalls, 0);
+		assert.deepStrictEqual(session.account, testAccount);
+	});
+
+	it('renews the service token and retries when AuthZ answers 403', async () => {
+		// Load a service token, then have AuthZ reject it as expired
+		session.userRefreshedAt = undefined;
+		await refresh(START_TIME);
+		expiredServiceTokens.add(lastServiceToken);
+		userInfoCalls = 0;
+		const serviceTokenCallsBefore = serviceTokenCalls;
+
+		const result = await refresh(START_TIME + SESSION_USER_REFRESH_INTERVAL_MS);
+
+		assert.ok(result);
+		assert.deepStrictEqual(result.dacAuthorizations, [freshAuthorization]);
+		assert.strictEqual(userInfoCalls, 2);
+		assert.strictEqual(serviceTokenCalls - serviceTokenCallsBefore, 1);
+	});
+
+	it('returns the session user unchanged, without retrying, when AuthZ answers 401', async () => {
+		expiredBearerTokens.add('refresh-token-1');
+
+		const result = await refresh(START_TIME + SESSION_USER_REFRESH_INTERVAL_MS);
+
+		assert.ok(result);
+		assert.deepStrictEqual(result.dacAuthorizations, [staleAuthorization]);
+		assert.strictEqual(session.userRefreshedAt, START_TIME);
+		// The tokens are renewed once, before calling AuthZ
+		assert.strictEqual(oidcRefreshCalls, 1);
+		assert.strictEqual(userInfoCalls, 1);
+	});
+
+	it('reports an expired session when the OIDC provider answers that the refresh token has expired', async () => {
+		expiredRefreshTokens.add(testAccount.refreshToken);
+
+		const result = await refresh(START_TIME + SESSION_USER_REFRESH_INTERVAL_MS);
+
+		assert.strictEqual(result, undefined);
+		// The session is left for the caller to reset
+		assert.strictEqual(session.userRefreshedAt, START_TIME);
+		assert.strictEqual(userInfoCalls, 0);
+	});
+
+	it('reports an expired session, without calling AuthZ, when the OIDC provider cannot be reached', async () => {
+		oidcRefreshFails = true;
+
+		const result = await refresh(START_TIME + SESSION_USER_REFRESH_INTERVAL_MS);
+
+		assert.strictEqual(result, undefined);
+		// The session is left for the caller to reset
+		assert.strictEqual(session.userRefreshedAt, START_TIME);
+		assert.strictEqual(userInfoCalls, 0);
 	});
 });

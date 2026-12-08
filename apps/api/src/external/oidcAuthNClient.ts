@@ -105,12 +105,13 @@ export const getUserInfo = async (
  * Refreshes the user session using the given refresh token.
  * @param authConfig Authentication configuration
  * @param refreshToken Refresh token to use for refreshing the session
- * @returns Refreshed token response
+ * @returns Refreshed token response. Fails with TOKEN_EXPIRED when the refresh token has expired, so the user must
+ * log in again, and with SYSTEM_ERROR when the provider could not be used (e.g. unreachable).
  */
 export const refreshUserSession = async (
 	authConfig: AuthConfig,
 	{ refreshToken }: { refreshToken: string },
-): AsyncResult<OIDCTokenResponse, 'SYSTEM_ERROR'> => {
+): AsyncResult<OIDCTokenResponse, 'TOKEN_EXPIRED' | 'SYSTEM_ERROR'> => {
 	const oauth2RefreshUrl = urlJoin(authConfig.AUTH_PROVIDER_HOST, `/oauth2/token`);
 	const params = {
 		refresh_token: refreshToken,
@@ -132,6 +133,15 @@ export const refreshUserSession = async (
 		}
 		return success(parsedTokenResponse.data);
 	} catch (error: unknown) {
+		// The provider answers 400 `{"error": "invalid_token", "error_description": "token expired"}` once the
+		// refresh token has expired
+		const oauthErrorBody = axios.isAxiosError(error) ? error.response?.data : undefined;
+		if (oauthErrorBody?.error === 'invalid_token') {
+			logger.info(
+				`OIDC Provider rejected the refresh token: ${oauthErrorBody.error} ${oauthErrorBody.error_description ?? ''}`,
+			);
+			return failure('TOKEN_EXPIRED', 'The refresh token has expired.');
+		}
 		logger.error(`Unexpected error using refresh_token to retrieve user tokens.`, error);
 		return failure('SYSTEM_ERROR', 'Unable to refresh user session from OIDC provider.');
 	}

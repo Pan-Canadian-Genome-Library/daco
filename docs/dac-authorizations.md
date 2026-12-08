@@ -8,7 +8,7 @@ On **approve**, the application state is committed first and AuthZ is updated af
 
 ## AuthZ endpoints
 
-Both calls are made once per requested study, using the access token of the user performing the action.
+Both calls are made once per requested study, with the refresh token of the user performing the action as Bearer token. The UI keeps that token renewed while the user is active, see [Keeping the session alive](auth-setup.md#keeping-the-session-alive).
 
 | Action | Request | Body |
 | --- | --- | --- |
@@ -19,7 +19,7 @@ Both calls are made once per requested study, using the access token of the user
 - `end_date` is `start_date` plus `APPROVED_PERMISSION_EXPIRES_IN_DAYS`, an environment variable. If it is not set, the default is `365` days.
 - `collaborator_emails` must be the application's actual collaborator list on both calls. AuthZ uses it to remove the collaborators' access.
 - AuthZ returns `404` on DELETE when the `dac_authorizations` were already removed. The DACO API treats this as success, which makes removal safe to repeat.
-- Failed requests are retried by the AuthZ client (`AUTHZ_FETCH_RETRIES`, `AUTHZ_FETCH_RETRY_DELAY_MS`) before being reported as a failure.
+- Failed requests are retried by the AuthZ client (`AUTHZ_FETCH_RETRIES`, `AUTHZ_FETCH_RETRY_DELAY_MS`) before being reported as a failure. A `403` (expired service token) is retried with a new service token. A `401` (expired user token) is not retried: it is reported as a failure straight away.
 
 ## Approve flow
 

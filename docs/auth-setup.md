@@ -5,6 +5,7 @@ PCGL DACO relies on an OIDC Provider to perform authentication for all users. Wh
 Following successful authentication, their user identity and relevant access tokens will be stored on the server in session data. Session data is kept mostly private to the API server, but a summary of User display and role information is available for use by the UI. The UI will use this information to display the user's name, and determine which pages they should have access to.
 
 ## Logon Authorization Flow
+
 ```mermaid
 sequenceDiagram
 	participant ui as UI
@@ -27,6 +28,7 @@ sequenceDiagram
 ```
 
 ## User Self-Enrolment Flow
+
 ```mermaid
 sequenceDiagram
 	participant user
@@ -53,12 +55,14 @@ sequenceDiagram
 ```
 
 ## Dependencies
+
 In order to run the authentication flow, an OIDC provider is required. Additionally, a private client needs to be registered with the provider and the client_id and client_secret be added to the DACO API configuration.
 
 - cilogon client setup
 - redirect url
 
 ## Auth for Developers
+
 For those running this software from the source, an OIDC Provider is not currently included through the docker-compose dependencies nor the default [`.env.schema`](../../apps/api/.env.schema). For this reason, the API can be run with auth disabled (the default configuration value).
 
 The env property `ENABLE_AUTH` needs to be set to `true` in order for the authentication endpoints to function. If auth is enabled, the complete set of auth configuration variables will be required to be set for the API to startup.
@@ -77,6 +81,47 @@ Sessions are used to store information about the user that is logged in. After a
 
 Session data is removed completely when the user logs out.
 
+### Keeping the session alive
+
+After login, the session holds the user's OIDC tokens. The DACO API calls the PCGL AuthZ service with the **refresh token** as Bearer token: to load the user's information (`/user/me`), grant or revoke DAC authorizations, etc. The refresh token expires after 30 minutes, so it is renewed before then **while the user is active**. After 30 minutes of inactivity it expires and the user must log in again.
+
+The renewal happens in one place, `POST /api/auth/user/refresh` (`refreshSessionUser` on the API):
+
+1. The UI calls it while a user is logged in (`UserProvider`):
+
+   - when the app opens, and each time the window regains focus;
+   - on each click (including buttons activated with Enter or Space, and forms submitted with Enter), at most once every `VITE_SESSION_KEEPALIVE_INTERVAL_MS` (default 5 minutes). Reading, scrolling or typing alone does not count.
+
+   Nothing is called while the user is inactive.
+
+2. The API skips the call when the user was refreshed less than `SESSION_USER_REFRESH_INTERVAL_MS` ago (default 1 minute), and returns the user from the session.
+3. Otherwise the API gets new tokens from the OIDC provider with the refresh token, stores them in the session, then reloads the user's groups and `dac_authorizations` from AuthZ with the new refresh token.
+
+Every other call to AuthZ, such as approve and revoke, uses the tokens in the session as they are. While the user is active they are never older than about `VITE_SESSION_KEEPALIVE_INTERVAL_MS` + `SESSION_USER_REFRESH_INTERVAL_MS`. When the user comes back after a period of inactivity, their first click or returning to the tab (e.g. the click that opens the approve dialog) refreshes the session right away, before they can act with tokens that may have expired.
+
+How the two intervals relate:
+
+- `VITE_SESSION_KEEPALIVE_INTERVAL_MS` + `SESSION_USER_REFRESH_INTERVAL_MS` must stay well below 30 minutes, or the tokens can expire while the user is active.
+- `VITE_SESSION_KEEPALIVE_INTERVAL_MS` should be longer than `SESSION_USER_REFRESH_INTERVAL_MS`: a shorter value sends requests that the API answers from the session without renewing anything.
+
+The OIDC provider does not invalidate the previous refresh token when it issues a new one, so renewals that overlap (e.g. several tabs) are safe.
+
+#### Errors from AuthZ
+
+`fetchAuthZResource` handles two errors from AuthZ:
+
+- **403 Forbidden**: the `X-Service-Token` has expired (`ServiceTokenError`). A new service token is requested and the request retried.
+- **401 Unauthorized**: the user's token has expired. The response is returned without retrying: the expired token is the refresh token, which the OIDC provider will not renew either. Renewing the tokens before they expire, as described above, is what prevents it.
+
+#### When the session expires
+
+When the user's tokens cannot be renewed, the session ends. This happens when the OIDC provider answers that the refresh token has expired (`400` with `"error": "invalid_token"`), and also when the provider cannot be used (e.g. it cannot be reached, or answers with an unexpected error):
+
+- The API logs the user out (`resetSession`) and `/api/auth/user/refresh` answers `401 Unauthorized`.
+- In the UI, any `401` from the API while a user is logged in (`FetchClient` → `sessionExpiry` → `UserProvider`) clears the cached user and their data, shows a "Your session has expired" notice and sends the user to the home page, where they can log in again.
+
+This happens after 30 minutes without a click or a return to the tab: the app was not open, the computer was asleep, or the user only read, scrolled or typed. The user sees the notice on their next click or return to the tab. While the user stays active the session is renewed for as long as the OIDC provider allows.
+
 ### Session Config
 
 - Secret rotation
@@ -94,10 +139,10 @@ Sessions do not interact with the Postgres DB.
 ### Interacting with Session Data on the API
 
 - session middleware
-	- valkey client
+  - valkey client
 - accessing session info on req.session
 - setting session structure in session middleware
-	- keep root level session properties as optional (since the default session is empty)
+  - keep root level session properties as optional (since the default session is empty)
 
 The ExpressJS server uses the express-session middleware on all requests. This results in session information being available with every request.
 

@@ -31,8 +31,12 @@ declare module 'express-session' {
 	}
 }
 
+/**
+ * Logs the user out by removing the user and their tokens from the session.
+ */
 export function resetSession(session: Request['session']) {
 	session.user = undefined;
 	session.account = undefined;
+	session.userRefreshedAt = undefined;
 	session.save();
 }
