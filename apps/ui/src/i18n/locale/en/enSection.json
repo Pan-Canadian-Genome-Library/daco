@@ -1,19 +1,24 @@
 {
 	"intro-section": {
 		"title": "Introduction",
-		"qualifyAccess": "While all PCGL data sources contain open data, sensitive genomic and clinical data is controlled and requires permission to access. To qualify for access, you must:",
-		"qualifyPoint1": "be an independent researcher affiliated with a legal entity (e.g. university professor, researcher in a private company, independent researchers able to apply for federal research grants, etc.)",
-		"qualifyPoint2": "have an institutional representative at your institution",
-		"qualifyPoint3": "have a scientific abstract and lay summary outlining the desired use of the PCGL Controlled Data",
-		"qualifyPoint4": "have at least 3 qualifying publications of which you were an author/co-author",
-		"qualifyPoint5": "include an ethics letter, confirming that the use of PCGL Controlled Data was approved if ethics approval for such use is required in your country/region, or confirming that the ethics approval is exempted for such use in your country/region.",
-		"receiveAccess": "To receive access, you must:",
-		"accessPoint1": "Complete all required sections on this application form and agree to its terms.",
-		"accessPoint2": "Have the Principal Investigator and Institutional Representative who represents your institutions legal entity sign the finalized application.",
-		"accessPoint3": "Have the Principal Investigator and Institutional Representative sign the Data Use Agreement",
-		"accessPoint4": "Submit the signed application for review by the Data Access Compliance Office (DACO) in the “Sign and Submit” section of this application.",
-		"accessPoint5": "During the application process, you must submit a summary of your research project. Your project will be checked for conformity with the goals and policies of PCGL including, but not limited to, policies concerning the purpose and relevance of the research, the protection of the participant and the security of the participants' data. If your application is approved, you agree that your applicant's name, institution, and scientific lay summary may be included in a public registry of projects that have been granted access to PCGL Controlled Data.",
-		"description1": "If the Data Access Committee (DAC) approves your application, access to the PCGL Controlled Data will be granted starting from the date you are approved for access. The applicant must enter a 1 year agreement. In order to access/use controlled data beyond that 1 -year time period, a renewal application has to be submitted and approved by the DAC."
+		"description": "While all PCGL data sources contain open data, sensitive genomic and clinical data is controlled (“PCGL Controlled Data” as defined in the PCGL Data Governance Framework) and requires permission to access.",
+		"who-can-apply": {
+			"title": "Who can apply",
+			"description": "This application must be completed by the researcher requesting access (“You”). You do not need to be the principal investigator of the Research Project, but you must:",
+			"qualifyPoint1": "be an independent researcher (i.e., able to lead a research project independently) employed by or affiliated with a legal entity (e.g. university professor, lead researcher at a research institute, hospital or private company, etc.)",
+			"qualifyPoint2": "have an Institutional Representative at your institution",
+			"qualifyPoint3": "propose a research purpose that is consistent with the data use conditions of the requested datasets, as described in a scientific abstract and lay summary",
+			"qualifyPoint4": "have at least three (3) qualifying publications of which you were an author/co-author in a field relevant to the proposed use of the PCGL Controlled Data"
+		},
+		"how-it-works": {
+			"title": "How it works",
+			"description": "To receive access, You must:",
+			"accessPoint1": "Read the Data Access Agreement and the PCGL Data Governance Framework before completing this application. Access to PCGL Controlled Data is governed by a Data Access Agreement between McGill University and your Institution.",
+			"accessPoint2": "Complete this application, including a scientific abstract and a lay summary of Your Research Project. Your project will be checked for conformity with the goals and policies of PCGL including, but not limited to, the purpose and relevance of the research, the protection of the participants and the security of the participants' data. If Your application is approved, the title of the Research Project, Your name, the name of the Institution and the lay summary will be published in a public registry of approved projects.",
+			"accessPoint3": "Sign this application together with Your Institutional Representative. By signing this application, You and the Institutional Representative also sign the Data Access Agreement.",
+			"accessPoint4": "Obtain the approval of the PCGL Data Access Committee (the “DAC”). The DAC will review Your application for conformity with the PCGL Data Governance Framework, including the purpose and relevance of the Research Project, the protection of Participants and the security of their data. Access is granted only upon DAC approval.",
+			"accessPoint5": "Renew Your access annually, if needed. Access is granted for one year and must be renewed each year by submitting a Renewal/Completion Form at least four (4) weeks before expiry."
+		}
 	},
 	"applicant-section": {
 		"title": "Applicant Information (Principal Investigator)",

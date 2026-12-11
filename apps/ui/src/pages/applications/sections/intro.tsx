@@ -27,26 +27,25 @@ import TextList from '@/components/TextList';
 import { ApplicationOutletContext } from '@/global/types';
 import { useOutletContext } from 'react-router';
 
-const { Text } = Typography;
+const { Text, Title } = Typography;
 
 const Introduction = () => {
 	const { t: translate } = useTranslation();
 	const { isEditMode } = useOutletContext<ApplicationOutletContext>();
 
 	const qualifyData = [
-		translate('intro-section.qualifyPoint1'),
-		translate('intro-section.qualifyPoint2'),
-		translate('intro-section.qualifyPoint3'),
-		translate('intro-section.qualifyPoint4'),
-		translate('intro-section.qualifyPoint5'),
+		translate('intro-section.who-can-apply.qualifyPoint1'),
+		translate('intro-section.who-can-apply.qualifyPoint2'),
+		translate('intro-section.who-can-apply.qualifyPoint3'),
+		translate('intro-section.who-can-apply.qualifyPoint4'),
 	];
 
 	const accessData = [
-		translate('intro-section.accessPoint1'),
-		translate('intro-section.accessPoint2'),
-		translate('intro-section.accessPoint3'),
-		translate('intro-section.accessPoint4'),
-		translate('intro-section.accessPoint5'),
+		translate('intro-section.how-it-works.accessPoint1'),
+		translate('intro-section.how-it-works.accessPoint2'),
+		translate('intro-section.how-it-works.accessPoint3'),
+		translate('intro-section.how-it-works.accessPoint4'),
+		translate('intro-section.how-it-works.accessPoint5'),
 	];
 
 	return (
@@ -54,15 +53,17 @@ const Introduction = () => {
 			<>
 				<SectionTitle title={translate('intro-section.title')} showDivider={false}>
 					<Flex vertical>
-						<Text>{translate('intro-section.qualifyAccess')}</Text>
+						<Text>{translate('intro-section.description')}</Text>
+					</Flex>
+					<Flex vertical>
+						<Title level={4}>{translate('intro-section.who-can-apply.title')}</Title>
+						<Text>{translate('intro-section.who-can-apply.description')}</Text>
 						<TextList data={qualifyData} isNumbered />
 					</Flex>
 					<Flex vertical>
-						<Text>{translate('intro-section.receiveAccess')}</Text>
+						<Title level={4}>{translate('intro-section.how-it-works.title')}</Title>
+						<Text>{translate('intro-section.how-it-works.description')}</Text>
 						<TextList data={accessData} isNumbered />
-					</Flex>
-					<Flex vertical>
-						<Text>{translate('intro-section.description1')}</Text>
 					</Flex>
 				</SectionTitle>
 

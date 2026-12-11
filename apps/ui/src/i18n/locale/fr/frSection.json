@@ -1,19 +1,24 @@
 {
 	"intro-section": {
 		"title": "Introduction",
-		"qualifyAccess": "Bien que toutes les sources de données de la BGP contiennent des données ouvertes, l'accès aux données génomiques et cliniques sensibles est contrôlé et nécessite une autorisation. Pour être admissible à la demande d'accès, vous devez:",
-		"qualifyPoint1": "être un chercheur indépendant affilié ou une chercheuse indépendante affiliée à une entité juridique (p. ex. professeur/professeure d'université, chercheur/chercheuse dans une entreprise privée, chercheur indépendant/chercheuse indépendante admissible à des subventions fédérales de recherche, etc.);",
-		"qualifyPoint2": "avoir un ou une représentant(e) institutionnel(le) au sein de votre établissement;",
-		"qualifyPoint3": "fournir un résumé scientifique et un résumé vulgarisé décrivant l'utilisation prévue des données contrôlées de la BGP;",
-		"qualifyPoint4": "avoir au moins trois publications admissibles dont vous êtes l'auteur/autrice ou le coauteur/coautrice;",
-		"qualifyPoint5": "inclure une lettre d'un comité d'éthique confirmant que l'utilisation des données contrôlées de la BGP a été approuvée si une approbation éthique est requise dans votre pays ou région, ou confirmant qu'une telle approbation est exemptée dans votre pays ou région.",
-		"receiveAccess": "Pour obtenir l'accès, vous devez:",
-		"accessPoint1": "remplir toutes les sections requises du présent formulaire de demande et en accepter les modalités;",
-		"accessPoint2": "faire signer la demande finalisée par le chercheur principal/la chercheuse principale et le ou la représentant(e) institutionnel(e) de l'entité juridique de votre établissement;",
-		"accessPoint3": "faire signer l'Entente d'utilisation des données par le chercheur principal/la chercheuse principale et le ou la représentant(e) institutionnel(le);",
-		"accessPoint4": "soumettre la demande signée pour examen par le Bureau de conformité de l'accès aux données (BCAD) dans la section « Signer et soumettre » de la présente demande.",
-		"accessPoint5": "Au cours du processus de demande, vous devez soumettre un résumé de votre projet de recherche. Votre projet sera évalué afin de vérifier sa conformité aux objectifs et aux politiques du PCGL, y compris, sans s'y limiter, aux politiques relatives à la finalité et à la pertinence de la recherche, à la protection des donneurs et à la sécurité des données des donneurs. Si votre demande est approuvée, vous acceptez que le nom du demandeur ou de la demandeuse, l'établissement et le résumé scientifique vulgarisé puissent être inscrits dans un registre public des projets ayant obtenu l'accès aux données contrôlées de la BGP.",
-		"description1": "Si le Comité d'accès aux données (CAD) approuve votre demande, l'accès aux données contrôlées de la BGP sera accordé à compter de la date d'approbation. Le demandeur doit conclure une entente d'une durée d'un an. Pour accéder aux données contrôlées ou les utiliser au-delà de cette période d'un an, une demande de renouvellement devra être soumise et approuvée par le CAD."
+		"description": "Bien que toutes les sources de données de la PCGL contiennent des données ouvertes, les données génomiques et cliniques sensibles sont contrôlées (« données contrôlées de la PCGL » telles que définies dans le Cadre de gouvernance des données de la PCGL) et nécessitent une autorisation pour y accéder.",
+		"who-can-apply": {
+			"title": "Qui peut faire une demande",
+			"description": "Cette demande doit être remplie par le chercheur ou la chercheuse qui demande l'accès (« Vous »). Vous n'avez pas besoin d'être le chercheur principal ou la chercheuse principale du projet de recherche, mais vous devez :",
+			"qualifyPoint1": "être un chercheur indépendant ou une chercheuse indépendante (c.-à-d. capable de diriger un projet de recherche de manière autonome) employé(e) par ou affilié(e) à une entité juridique (p. ex. professeur/professeure d'université, chercheur principal/chercheuse principale dans un institut de recherche, un hôpital ou une entreprise privée, etc.)",
+			"qualifyPoint2": "avoir un(e) représentant(e) institutionnel(le) au sein de votre établissement",
+			"qualifyPoint3": "proposer un objectif de recherche conforme aux conditions d'utilisation des données des ensembles de données demandés, tel que décrit dans un résumé scientifique et un résumé vulgarisé",
+			"qualifyPoint4": "avoir au moins trois (3) publications admissibles dont vous êtes l'auteur/autrice ou le coauteur/coautrice dans un domaine pertinent à l'utilisation proposée des données contrôlées de la PCGL"
+		},
+		"how-it-works": {
+			"title": "Comment ça fonctionne",
+			"description": "Pour obtenir l'accès, vous devez :",
+			"accessPoint1": "Lire l'Entente d'accès aux données et le Cadre de gouvernance des données de la PCGL avant de remplir cette demande. L'accès aux données contrôlées de la PCGL est régi par une Entente d'accès aux données entre l'Université McGill et votre établissement.",
+			"accessPoint2": "Remplir cette demande, y compris un résumé scientifique et un résumé vulgarisé de votre projet de recherche. Votre projet sera évalué afin de vérifier sa conformité aux objectifs et aux politiques de la PCGL, y compris, sans s'y limiter, la finalité et la pertinence de la recherche, la protection des participants et la sécurité de leurs données. Si votre demande est approuvée, le titre du projet de recherche, votre nom, le nom de l'établissement et le résumé vulgarisé seront publiés dans un registre public des projets approuvés.",
+			"accessPoint3": "Signer cette demande conjointement avec votre représentant(e) institutionnel(le). En signant cette demande, vous et le/la représentant(e) institutionnel(le) signez également l'Entente d'accès aux données.",
+			"accessPoint4": "Obtenir l'approbation du Comité d'accès aux données de la PCGL (le « CAD »). Le CAD examinera votre demande pour en vérifier la conformité avec le Cadre de gouvernance des données de la PCGL, notamment la finalité et la pertinence du projet de recherche, la protection des participants et la sécurité de leurs données. L'accès n'est accordé qu'avec l'approbation du CAD.",
+			"accessPoint5": "Renouveler votre accès annuellement, si nécessaire. L'accès est accordé pour une période d'un an et doit être renouvelé chaque année en soumettant un formulaire de renouvellement/d'achèvement au moins quatre (4) semaines avant l'expiration."
+		}
 	},
 	"applicant-section": {
 		"title": "Renseignements sur le demandeur (chercheur principal)",
