@@ -108,6 +108,10 @@
 		"dataPlatform": "Data Platform",
 		"myApplications": "My Applications",
 		"manageApplications": "Manage Applications",
+		"dataSubmissionSystem": "Data Submission System",
+		"dacoPlatform": "Data Access Compliance Office",
+		"researchPlatform": "Research Portal",
+		"participantPortal": "Participant Portal",
 		"admin": "Admin Dashboard",
 		"register": "Register"
 	},

@@ -17,7 +17,7 @@
  * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
-import { Col, ConfigProvider, Flex, Grid, Image, Layout, Row, Typography, theme } from 'antd';
+import { Col, ConfigProvider, Flex, Grid, Image, Layout, Row, theme, Typography } from 'antd';
 import { useTranslation } from 'react-i18next';
 
 import PCGL_FOOTER_CIHR from '@/assets/pcgl-logo-footer-cihr.png';
@@ -45,30 +45,20 @@ const FooterComponent = () => {
 			name: translate('links.contact'),
 			href: 'mailto:' + import.meta.env.VITE_HELP_DESK_EMAIL,
 		},
-		{
-			name: translate('links.policies'),
-		},
-		{
-			name: translate('links.helpGuides'),
-		},
-		{
-			name: translate('links.controlledDataUsers'),
-		},
-		{
-			name: translate('links.pcglWebsite'),
-		},
-		{
-			name: translate('links.dataPlatform'),
-		},
-		{
-			name: translate('links.privacy'),
-		},
-		{
-			name: translate('links.termsConditions'),
-		},
-		{
-			name: translate('links.publicationPolicy'),
-		},
+		{ name: translate('links.pcglWebsite'), href: import.meta.env.VITE_LINK_PCGL_WEBSITE },
+		{ name: translate('links.policies'), href: import.meta.env.VITE_LINK_POLICIES },
+		{ name: translate('links.privacy'), href: import.meta.env.VITE_LINK_PRIVACY },
+		{ name: translate('links.termsConditions'), href: import.meta.env.VITE_LINK_TERMS_CONDITIONS },
+		{ name: translate('links.publicationPolicy'), href: import.meta.env.VITE_LINK_PUBLICATION_POLICY },
+		{ name: translate('links.helpGuides'), href: import.meta.env.VITE_LINK_HELP_GUIDES },
+		{ name: translate('links.dataSubmissionSystem'), href: import.meta.env.VITE_LINK_DATA_SUBMISSION },
+		{ name: translate('links.dacoPlatform'), href: import.meta.env.VITE_LINK_DACO_PLATFORM },
+		{ name: translate('links.researchPlatform'), href: import.meta.env.VITE_LINK_RESEARCH_PLATFORM },
+		{ name: translate('links.TRE'), href: import.meta.env.VITE_LINK_TRE },
+		{ name: translate('links.participantPortal'), href: import.meta.env.VITE_LINK_PARTICIPANT_PORTAL },
+		{ name: translate('links.contact'), href: import.meta.env.VITE_LINK_CONTACT },
+		{ name: translate('links.subscribe'), href: import.meta.env.VITE_LINK_SUBSCRIBE },
+		{ name: translate('links.linkedin'), href: import.meta.env.VITE_LINK_LINKEDIN },
 	];
 
 	const linkStyle: React.CSSProperties = {
