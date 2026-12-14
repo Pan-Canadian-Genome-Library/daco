@@ -22,8 +22,8 @@
 	},
 	"applicant-section": {
 		"title": "Renseignements sur le demandeur (chercheur principal)",
-		"description1": "Les demandeurs admissibles à l'accès aux données contrôlées de la BGP doivent être des chercheurs indépendants affiliés ou des chercheuses indépendantes affiliées à une entité juridique (p. ex. professeur/professeure d'université, chercheur/chercheuse dans une entreprise privée, chercheur indépendant/chercheuse indépendante admissible à des subventions fédérales de recherche, etc.).",
-		"description2": "Veuillez fournir une adresse courriel institutionnelle valide qui sera utilisée pour vous connecter à la BGP et qui sera associée à votre accès aux données contrôlées de la BGP.",
+		"description1": "Les demandeurs admissibles à l'accès aux données contrôlées de la BGP doivent être des chercheurs indépendants (c.-à-d. capables de diriger un projet de recherche de manière autonome) affiliés ou des chercheuses indépendantes affiliées à une entité juridique (p. ex. professeur/professeure d'université, chercheur/chercheuse dans un institut de recherche, un hôpital ou une entreprise privée, etc.).",
+		"description2": "Veuillez inclure une adresse courriel institutionnelle valide qui sera utilisée pour vous connecter à la BGP et qui sera l'adresse courriel associée à l'accès aux données contrôlées de la BGP.",
 		"section1": "Renseignements sur le chercheur principal",
 		"section2": "Adresse postale de l'institution/de l'entreprise"
 	},
@@ -37,8 +37,8 @@
 	"collab-section": {
 		"title": "Collaborateurs et collaboratrices",
 		"description1": "Veuillez inclure les noms de tous les chercheurs et chercheuses, collaborateurs et collaboratrices, membres du personnel de recherche (y compris les stagiaires postdoctoraux) et étudiants et étudiantes (y compris celles et ceux aux cycles supérieurs) qui auront accès aux données contrôlées de la BGP afin de travailler sur le résumé de recherche décrit à la section D de la présente demande.",
-		"optional": "Les collaboratrices et collaborateurs ne sont pas requis pour que votre demande soit approuvée.",
-		"note": "* Veuillez noter : les cochercheurs et cochercheuses, collaborateurs et collaboratrices ou étudiants et étudiantes provenant d'autres établissements ne doivent pas être inclus/es dans cette liste. Ils devront soumettre une demande distincte pour obtenir l'accès aux données contrôlées.",
+		"optional": "Les collaboratrices et collaborateurs provenant d'un établissement distinct du vôtre (en tant que demandeur ou demandeuse) ne sont pas requis pour que votre demande soit approuvée.",
+		"note": "* Veuillez noter : les cochercheurs et cochercheuses, collaborateurs et collaboratrices ou étudiants et étudiantes provenant d'autres établissements ne doivent pas être inclus/es dans cette liste. Ils devront soumettre une demande distincte pour obtenir l'accès aux données contrôlées, avec leur propre établissement concluant l'Accord d'accès aux données.",
 		"deleteModalTitle": "Êtes-vous sûr/e de vouloir supprimer le collaborateur ?",
 		"deleteModalDescription": "Vous êtes sur le point de supprimer le collaborateur ou la collaboratrice, {{firstName}} {{lastName}} de la demande : PCGL-{{appId}}",
 		"addModalTitle": "Ajouter un collaborateur",
@@ -155,7 +155,7 @@
 		"description2": "Remarque : Ni le CAD de la BGP, ni la BGP ne sont responsables de l'approbation ou du suivi éthique des projets de recherche individuels et n'assument aucune responsabilité en cas de non-respect par le candidat des exigences éthiques locales ou nationales.",
 		"approval": "Approbation éthique",
 		"pleaseChoose": "Veuillez choisir l'une des options suivantes :",
-		"ethicsLetterDescription": "Votre pays ou région exige que votre projet de recherche soit soumis à un examen éthique ; par conséquent, ce projet de recherche a été approuvé par un CER/CEI officiellement désigné pour approuver et/ou surveiller la recherche impliquant des êtres humains. Conformément à l'Accord d'accès aux données (voir Section G), l'approbation éthique actuelle et applicable relève de la responsabilité du chercheur principal/de la chercheuse principale. Une lettre d'approbation éthique a été téléchargée.",
+		"ethicsLetterDescription": "Votre pays ou région exige que votre projet de recherche soit soumis à un examen éthique, notamment pour l'utilisation secondaire de données humaines ou de matériaux biologiques ; par conséquent, ce projet de recherche a été approuvé par un CER/CEI officiellement désigné pour approuver et/ou surveiller la recherche impliquant des êtres humains. Conformément à l'Accord d'accès aux données, l'approbation éthique actuelle et applicable relève de la responsabilité du chercheur principal/de la chercheuse principale. Une lettre d'approbation éthique, couvrant l'utilisation spécifique des données du PCGL décrite dans cette demande, a été téléchargée.",
 		"exemptionDescription": "Vous déclarez et garantissez que votre pays ou région n'exige pas que votre projet de recherche soit soumis à un examen éthique. Une lettre d'exemption d'examen éthique a été téléchargée.",
 		"attach": "Veuillez joindre une version PDF de la lettre d'{{letter}} éthique à cette demande :",
 		"allowedFileTypes": "Types de fichiers autorisés : PDF | Taille maximale : 5 Mo",
@@ -176,7 +176,9 @@
 	},
 	"data-access-section": {
 		"title": "",
-		"description1": "",
+		"description1": "L'accès aux données contrôlées du PCGL est régi par un Accord d'accès aux données entre l'Université McGill et le ou la destinataire. L'Accord d'accès aux données doit être signé par un(e) représentant(e) institutionnel(le) autorisé(e) à engager l'établissement, avant que cette demande soit soumise pour examen. Les termes en majuscules non définis dans ce formulaire ont la signification qui leur est attribuée dans l'Accord d'accès aux données.",
+		"description2": "Avant de remplir cette demande, vous devez lire l'Accord d'accès aux données et le Cadre de gouvernance des données du PCGL.",
+		"description3": "Pour soumettre votre demande, vous devez disposer de la demande finalisée signée par vous-même et par un(e) représentant(e) institutionnel(le) autorisé(e) à signer au nom de l'établissement. Une telle signature constituera également une signature valide et contraignante de votre part et de celle du ou de la même représentant(e) institutionnel(le), respectivement, à l'Accord d'accès aux données.",
 		"section1": {
 			"title": "",
 			"description": ""
@@ -210,10 +212,10 @@
 	"sign-and-submit-section": {
 		"title": "Signer et soumettre",
 		"description": "Vous devez inclure à la fois la signature du chercheur principal/de la chercheuse principale et celle du ou de la représentant(e) institutionnel(le) pour que votre demande soit examinée. Le ou la représentant(e) institutionnel(le) sera également invité à soumettre sa signature lors de son examen.",
+		"descriptionViewOnly": "Vous devez inclure à la fois la signature du chercheur principal/de la chercheuse principale ET celle du ou de la représentant(e) institutionnel(le) pour que votre demande soit examinée.",
 		"section": {
 			"title": "Signature électronique",
 			"description": "Veuillez utiliser votre souris ou votre pavé tactile pour signer à l'intérieur de l'encadré ci-dessous. Une fois que vous êtes satisfait/satisfaite de la signature, cliquez sur enregistrer.",
-			"descriptionViewOnly": "Vous devez inclure à la fois la signature du chercheur principal/de la chercheuse principale ET celle du ou de la représentant(e) institutionnel(le) pour que votre demande soit examinée.",
 			"buttons": {
 				"download": "Télécharger le PDF de la demande",
 				"clear": "Effacer",

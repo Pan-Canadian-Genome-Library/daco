@@ -1,5 +1,5 @@
 /*
- * Copyright (c) 2025 The Ontario Institute for Cancer Research. All rights reserved
+ * Copyright (c) 2026 The Ontario Institute for Cancer Research. All rights reserved
  *
  * This program and the accompanying materials are made available under the terms of
  * the GNU Affero General Public License v3.0. You should have received a copy of the
@@ -97,7 +97,11 @@ const AccessAgreement = () => {
 					textAbidesNewLines={true}
 					showLockIcon={!canEdit}
 					title={translate('data-access-section.title')}
-					text={[translate('data-access-section.description1')]}
+					text={[
+						translate('data-access-section.description1'),
+						translate('data-access-section.description2'),
+						translate('data-access-section.description3'),
+					]}
 				/>
 				<SectionContent title={translate('data-access-section.section1.title')}>
 					<Row gutter={26}>
