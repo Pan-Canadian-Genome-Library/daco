@@ -188,17 +188,17 @@
 			"description": ""
 		},
 		"section3": {
-			"title": "",
-			"description": "",
-			"agreement1": "",
-			"agreement2": "",
-			"agreement3": "",
-			"agreement4": "",
-			"agreement5": "",
-			"agreement6": "",
-			"agreement7": "",
-			"agreement8": "",
-			"agreement9": ""
+			"title": "Ententes",
+			"description": "Vous devez reconnaître et accepter les obligations clés suivantes de l’Accord d’accès aux données, qui s’appliquent à vous et à votre équipe de recherche.",
+			"agreement1": "Oui, vous utiliserez les données contrôlées du PCGL uniquement pour le projet décrit dans votre demande et approuvé par le CAD, sous une approbation valide du CÉR maintenue pendant toute la durée de l’accès, et vous obtiendrez l’approbation préalable du CAD avant tout changement important au projet ou toute utilisation pour un autre projet. Cela comprend que vous ne les déposerez jamais dans un autre dépôt ou banque de données.",
+			"agreement2": "Oui, vous vous assurerez que les données contrôlées du PCGL ne sont accessibles qu’aux membres de l’équipe de recherche nommés dans votre demande, chacun d’eux ayant suivi une formation appropriée, s’étant engagé par écrit à respecter les obligations de confidentialité et ayant été informé des restrictions d’utilisation. Vous aviserez également le BCAD avant d’accorder l’accès à tout membre de l’équipe de recherche, et dans les dix (10) jours suivant le retrait d’un membre.",
+			"agreement3": "Oui, vous protégerez les données contrôlées du PCGL contre tout accès, utilisation et divulgation non autorisés en mettant en œuvre, avant tout accès, les mesures de protection techniques et administratives minimales énoncées à l’Annexe C de l’Accord d’accès aux données. Celles-ci comprennent l’authentification multifacteur, le chiffrement, la journalisation des accès, et le maintien des mises à jour de sécurité appropriées, des correctifs, de la protection contre les logiciels malveillants et des pare-feu pour tous les systèmes utilisés pour traiter les données.",
+			"agreement4": "Oui, vous stockerez et traiterez les données contrôlées du PCGL uniquement dans l’emplacement déclaré dans votre demande, et ne les partagerez avec aucun fournisseur de services, autre institution ou tiers sans autorisation écrite préalable du BCAD.",
+			"agreement5": "Oui, vous ne réidentifierez pas ou ne tenterez pas de réidentifier un participant, ni ne contacterez ou ne tenterez de contacter un participant, et vous aviserez rapidement le BCAD si l’identité d’un participant vous devient connue.",
+			"agreement6": "Oui, vous ne lierez pas les données contrôlées du PCGL à d’autres ensembles de données d’une manière qui pourrait augmenter le risque de réidentification, ne les utiliserez pas pour entraîner, affiner, valider ou évaluer des modèles d’intelligence artificielle ou d’apprentissage automatique, ni à des fins commerciales, à moins qu’une telle utilisation ne soit expressément décrite dans votre demande et spécifiquement approuvée par le CAD.",
+			"agreement7": "Oui, vous aviserez rapidement McGill à l’adresse privacy.secretariat@mcgill.ca et le service d’assistance du PCGL à helpdesk@genomelibrary.ca, si vous prenez connaissance ou soupçonnez tout accès non autorisé, ou toute utilisation, divulgation, altération, perte ou destruction de données contrôlées du PCGL.",
+			"agreement8": "Oui, vous détruirez de manière sécurisée toutes les copies des données contrôlées du PCGL, y compris les sauvegardes, à la fin du projet ou à l’expiration ou à la résiliation de l’Accord d’accès aux données, et confirmerez la destruction par écrit au BCAD.",
+			"agreement9": "Oui, vous avez lu et acceptez de vous conformer aux termes et conditions énoncés dans l’Accord d’accès aux données."
 		}
 	},
 	"appendices": {
