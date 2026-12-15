@@ -321,7 +321,7 @@ applicationRouter.post(
 					const approverAccessToken = request.session.account?.refreshToken;
 
 					if (!approverAccessToken) {
-						response.status(401).json({ error: 'UNAUTHORIZED', message: 'Approver access token is missing.' });
+						response.status(401).json({ error: 'UNAUTHORIZED', message: 'Approver refresh token is missing.' });
 						return;
 					}
 

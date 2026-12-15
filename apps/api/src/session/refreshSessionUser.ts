@@ -106,7 +106,7 @@ export const refreshSessionUser = async (
 	// AuthZ is called with the refresh token as Bearer: it is the token AuthZ accepts, and it expires after 30 minutes.
 	// Renew the user tokens before calling AuthZ. This is the only renewal: once AuthZ rejects the refresh token as
 	// expired, the OIDC provider rejects it too, so there is nothing to retry with.
-	// Any failure to renew logs the user out, also when the OIDC provider cannot be reached: the session is only kept
+	// Any failure to renew the session will log the user out, also when the OIDC provider cannot be reached: the session is only kept
 	// while its tokens can be renewed.
 	const renewedAccount = await refreshSessionAccount(session);
 	if (!renewedAccount.success) {
