@@ -28,7 +28,7 @@ import type { SessionUser } from '@pcgl-daco/validation';
  * Reloads the logged in user's dac_authorizations from the server, which change after login
  * (e.g. when an application is approved or revoked), and updates the cached user.
  * A failed refresh keeps the cached user, so it is not surfaced to the user. The exception is an expired session
- * (401), which `UserProvider` handles by logging the user out.
+ * (401), which `useSessionManager` handles by logging the user out.
  */
 const useRefreshUser = () => {
 	const queryClient = useQueryClient();

@@ -118,7 +118,7 @@ The OIDC provider does not invalidate the previous refresh token when it issues 
 When the user's tokens cannot be renewed, the session ends. This happens when the OIDC provider answers that the refresh token has expired (`400` with `"error": "invalid_token"`), and also when the provider cannot be used (e.g. it cannot be reached, or answers with an unexpected error):
 
 - The API logs the user out (`resetSession`) and `/api/auth/user/refresh` answers `401 Unauthorized`.
-- In the UI, any `401` from the API while a user is logged in (`FetchClient` → `sessionExpiry` → `UserProvider`) clears the cached user and their data, shows a "Your session has expired" notice and sends the user to the home page, where they can log in again.
+- In the UI, any `401` from the API while a user is logged in (`FetchClient` → `sessionExpiry` → `useSessionManager`) clears the cached user and their data, shows a "Your session has expired" notice and sends the user to the home page, where they can log in again.
 
 This happens after 30 minutes without a click or a return to the tab: the app was not open, the computer was asleep, or the user only read, scrolled or typed. The user sees the notice on their next click or return to the tab. While the user stays active the session is renewed for as long as the OIDC provider allows.
 

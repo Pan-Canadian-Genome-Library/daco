@@ -19,7 +19,7 @@
 
 /**
  * Lets the API client report that the server answered 401 Unauthorized, without depending on React.
- * The user provider listens and logs the user out in the UI when this happens during a logged in session.
+ * `useSessionManager` listens and logs the user out in the UI when this happens during a logged in session.
  */
 type SessionExpiredListener = () => void;
 
