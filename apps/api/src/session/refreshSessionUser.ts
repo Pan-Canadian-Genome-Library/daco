@@ -35,8 +35,8 @@ const logger = BaseLogger.forModule('refreshSessionUser');
  * The provider does not invalidate the previous refresh token, so concurrent renewals are safe.
  *
  * @param session - The request session
- * @returns the new session account. Fails with SESSION_EXPIRED when the provider answers that the refresh token has
- * expired, and with SYSTEM_ERROR when the session has no account or the provider could not renew the tokens
+ * @returns the new session account. Fails with SESSION_EXPIRED when the provider rejects the refresh token as
+ * invalid (most likely expired), and with SYSTEM_ERROR when the session has no account or the provider could not renew the tokens
  * (e.g. it cannot be reached).
  */
 const refreshSessionAccount = async (
@@ -49,7 +49,7 @@ const refreshSessionAccount = async (
 
 	const tokenResponse = await refreshUserSession(authConfig, { refreshToken: account.refreshToken });
 	if (!tokenResponse.success) {
-		if (tokenResponse.error === 'TOKEN_EXPIRED') {
+		if (tokenResponse.error === 'INVALID_TOKEN') {
 			logger.info(`The user tokens can no longer be renewed: the session has expired.`);
 			return failure('SESSION_EXPIRED', 'The session has expired. The user must log in again.');
 		}

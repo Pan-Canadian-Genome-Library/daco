@@ -111,11 +111,11 @@ The OIDC provider does not invalidate the previous refresh token when it issues 
 `fetchAuthZResource` handles two errors from AuthZ:
 
 - **403 Forbidden**: the `X-Service-Token` has expired (`ServiceTokenError`). A new service token is requested and the request retried.
-- **401 Unauthorized**: the user's token has expired. The response is returned without retrying: the expired token is the refresh token, which the OIDC provider will not renew either. Renewing the tokens before they expire, as described above, is what prevents it.
+- **401 Unauthorized**: AuthZ rejected the user's token, most likely because it has expired. The response is returned without retrying: the rejected token is the refresh token, which the OIDC provider will not renew either. Renewing the tokens before they expire, as described above, is what prevents it.
 
 #### When the session expires
 
-When the user's tokens cannot be renewed, the session ends. This happens when the OIDC provider answers that the refresh token has expired (`400` with `"error": "invalid_token"`), and also when the provider cannot be used (e.g. it cannot be reached, or answers with an unexpected error):
+When the user's tokens cannot be renewed, the session ends. This happens when the OIDC provider rejects the refresh token as invalid (`400` with `"error": "invalid_token"`, usually because it has expired), and also when the provider cannot be used (e.g. it cannot be reached, or answers with an unexpected error):
 
 - The API logs the user out (`resetSession`) and `/api/auth/user/refresh` answers `401 Unauthorized`.
 - In the UI, any `401` from the API while a user is logged in (`FetchClient` → `sessionExpiry` → `useSessionManager`) clears the cached user and their data, shows a "Your session has expired" notice and sends the user to the home page, where they can log in again.

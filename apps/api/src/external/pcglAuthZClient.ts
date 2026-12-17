@@ -95,7 +95,8 @@ export const refreshAuthZServiceToken = async () => {
  * @param options optional additional request configurations for the fetch call
  *
  * A 403 response means the service token has expired: a new one is requested before retrying.
- * A 401 response means the user's token has expired: it is returned as is, retrying would fail the same way.
+ * A 401 response means AuthZ rejected the user's token (most likely expired): it is returned as is, retrying would fail
+ * the same way.
  * The user's tokens are renewed by `refreshSessionUser` before they expire.
  */
 export const fetchAuthZResource = async (resource: string, token?: string, options?: RequestInit) => {
@@ -132,7 +133,8 @@ export const fetchAuthZResource = async (resource: string, token?: string, optio
 		try {
 			const response = await _fetchFromAuthZ();
 
-			// AuthZ answers 401 when the user's Bearer token has expired: retrying with the same token would fail the same way
+			// AuthZ answers 401 when it rejects the user's Bearer token (most likely expired): retrying with the same token
+			// would fail the same way
 			if (!response.ok && response.status !== 401 && attempt < AUTHZ_FETCH_RETRIES) {
 				if (response.status === 403) {
 					// AuthZ answers 403 when the X-Service-Token has expired (ServiceTokenError)

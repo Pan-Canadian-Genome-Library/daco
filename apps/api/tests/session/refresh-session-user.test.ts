@@ -325,7 +325,7 @@ describe('refreshSessionUser', () => {
 		assert.strictEqual(userInfoCalls, 1);
 	});
 
-	it('reports an expired session when the OIDC provider answers that the refresh token has expired', async () => {
+	it('reports an expired session when the OIDC provider rejects the refresh token as invalid', async () => {
 		expiredRefreshTokens.add(testAccount.refreshToken);
 
 		const result = await refresh(START_TIME + SESSION_USER_REFRESH_INTERVAL_MS);
