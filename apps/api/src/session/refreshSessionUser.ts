@@ -35,13 +35,13 @@ const logger = BaseLogger.forModule('refreshSessionUser');
  * The provider does not invalidate the previous refresh token, so concurrent renewals are safe.
  *
  * @param session - The request session
- * @returns the new session account. Fails with SESSION_EXPIRED when the provider rejects the refresh token as
- * invalid (most likely expired), and with SYSTEM_ERROR when the session has no account or the provider could not renew the tokens
- * (e.g. it cannot be reached).
+ * @returns the new session account. Fails with INVALID_TOKEN when the provider rejects the refresh token as invalid
+ * (most likely expired), and with SYSTEM_ERROR when the session has no account or the provider could not renew the
+ * tokens (e.g. it cannot be reached).
  */
 const refreshSessionAccount = async (
 	session: Request['session'],
-): AsyncResult<SessionAccount, 'SESSION_EXPIRED' | 'SYSTEM_ERROR'> => {
+): AsyncResult<SessionAccount, 'INVALID_TOKEN' | 'SYSTEM_ERROR'> => {
 	const { account } = session;
 	if (!account) {
 		return failure('SYSTEM_ERROR', 'The session has no user tokens to renew.');
@@ -49,12 +49,8 @@ const refreshSessionAccount = async (
 
 	const tokenResponse = await refreshUserSession(authConfig, { refreshToken: account.refreshToken });
 	if (!tokenResponse.success) {
-		if (tokenResponse.error === 'INVALID_TOKEN') {
-			logger.info(`The user tokens can no longer be renewed: the session has expired.`);
-			return failure('SESSION_EXPIRED', 'The session has expired. The user must log in again.');
-		}
-		logger.error(`Unable to refresh the user tokens: ${tokenResponse.message}`);
-		return failure('SYSTEM_ERROR', tokenResponse.message);
+		// Already logged by refreshUserSession
+		return tokenResponse;
 	}
 
 	const refreshedAccount = convertToSessionAccount(tokenResponse.data);
@@ -76,8 +72,8 @@ const refreshSessionAccount = async (
  * The session user is only populated at login, so changes made afterwards (e.g. dac_authorizations granted when an
  * application is approved, or group membership changes) are not visible until the user is refreshed.
  *
- * - Returns undefined when there is no logged in user, or when the user tokens cannot be renewed (expired, or the OIDC
- *   provider cannot be reached): the caller must then log the user out (`resetSession`).
+ * - Returns undefined when there is no logged in user, or when the user tokens cannot be renewed (the OIDC provider
+ *   rejects the refresh token, or cannot be reached).
  * - Skips AuthZ when the user was refreshed less than `refreshIntervalMs` ago.
  * - Otherwise renews the user tokens with the OIDC provider first, then loads the user from AuthZ.
  * - When AuthZ cannot be reached the session user is returned unchanged, to be retried on the next call.
@@ -104,8 +100,6 @@ export const refreshSessionUser = async (
 	// AuthZ is called with the refresh token as Bearer: it is the token AuthZ accepts, and it expires after 30 minutes.
 	// Renew the user tokens before calling AuthZ. This is the only renewal: once AuthZ rejects the refresh token as
 	// expired, the OIDC provider rejects it too, so there is nothing to retry with.
-	// Any failure to renew the session will log the user out, also when the OIDC provider cannot be reached: the session is only kept
-	// while its tokens can be renewed.
 	const renewedAccount = await refreshSessionAccount(session);
 	if (!renewedAccount.success) {
 		return undefined;
