@@ -23,13 +23,16 @@
  */
 type SessionExpiredListener = () => void;
 
+/** Type of the function that removes a session expired listener. */
+type Unsubscribe = () => void;
+
 const listeners = new Set<SessionExpiredListener>();
 
 /**
  * Subscribe to 401 Unauthorized responses from the API.
  * @returns a function that removes the listener
  */
-export function onSessionExpired(listener: SessionExpiredListener) {
+export function onSessionExpired(listener: SessionExpiredListener): Unsubscribe {
 	listeners.add(listener);
 	return () => {
 		listeners.delete(listener);

@@ -34,8 +34,6 @@ const logger = BaseLogger.forModule('refreshSessionUser');
  * The new tokens are stored because they come with a new 30 minute expiry: this is what keeps the session alive.
  * The provider does not invalidate the previous refresh token, so concurrent renewals are safe.
  *
- * When the tokens cannot be renewed the caller must log the user out (`resetSession`).
- *
  * @param session - The request session
  * @returns the new session account. Fails with SESSION_EXPIRED when the provider answers that the refresh token has
  * expired, and with SYSTEM_ERROR when the session has no account or the provider could not renew the tokens
