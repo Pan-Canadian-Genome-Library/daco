@@ -72,8 +72,9 @@ const refreshSessionAccount = async (
  * The session user is only populated at login, so changes made afterwards (e.g. dac_authorizations granted when an
  * application is approved, or group membership changes) are not visible until the user is refreshed.
  *
- * - Returns undefined when there is no logged in user, or when the user tokens cannot be renewed (the OIDC provider
- *   rejects the refresh token, or cannot be reached).
+ * - Returns undefined when there is no logged in user, or when the OIDC provider rejects the refresh token as invalid.
+ * - When the OIDC provider cannot be reached, the session user is returned unchanged and the session is not extended
+ *   for as long as the current refresh token has not expired. Once it has, returns undefined.
  * - Skips AuthZ when the user was refreshed less than `refreshIntervalMs` ago.
  * - Otherwise renews the user tokens with the OIDC provider first, then loads the user from AuthZ.
  * - When AuthZ cannot be reached the session user is returned unchanged, to be retried on the next call.
@@ -102,7 +103,14 @@ export const refreshSessionUser = async (
 	// expired, the OIDC provider rejects it too, so there is nothing to retry with.
 	const renewedAccount = await refreshSessionAccount(session);
 	if (!renewedAccount.success) {
-		return undefined;
+		if (renewedAccount.error === 'INVALID_TOKEN') {
+			return undefined;
+		}
+
+		// SYSTEM_ERROR: possibly a temporary connection issue rather than a user auth issue. Keep the user logged in
+		// while the current refresh token is still valid, without extending the session: the renewal did not happen.
+		const refreshTokenExpiresAt = (account.refreshTokenIat + account.refreshTokenLifetime) * 1000;
+		return now < refreshTokenExpiresAt ? user : undefined;
 	}
 	const bearerToken = renewedAccount.data.refreshToken;
 

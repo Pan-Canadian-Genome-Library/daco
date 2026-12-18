@@ -66,6 +66,7 @@ const testAccount: SessionAccount = {
 	accessToken: 'access-token',
 	refreshToken: 'refresh-token',
 	refreshTokenIat: 1,
+	refreshTokenLifetime: 1800,
 };
 
 describe('refreshSessionUser', () => {
@@ -141,6 +142,7 @@ describe('refreshSessionUser', () => {
 					access_token: `access-token-${oidcRefreshCalls}`,
 					refresh_token: `refresh-token-${oidcRefreshCalls}`,
 					refresh_token_iat: oidcRefreshCalls + 1,
+					refresh_token_lifetime: 1800,
 					id_token: `id-token-${oidcRefreshCalls}`,
 				},
 			};
@@ -286,6 +288,7 @@ describe('refreshSessionUser', () => {
 			accessToken: 'access-token-1',
 			refreshToken: 'refresh-token-1',
 			refreshTokenIat: 2,
+			refreshTokenLifetime: 1800,
 		});
 	});
 
@@ -336,10 +339,36 @@ describe('refreshSessionUser', () => {
 		assert.strictEqual(userInfoCalls, 0);
 	});
 
-	it('reports an expired session, without calling AuthZ, when the OIDC provider cannot be reached', async () => {
+	it('keeps the user logged in, without extending the session, when the OIDC provider cannot be reached and the refresh token is still valid', async () => {
 		oidcRefreshFails = true;
+		const now = START_TIME + SESSION_USER_REFRESH_INTERVAL_MS;
+		// Issued a minute ago, with a 30 minute lifetime
+		session.account = {
+			...testAccount,
+			refreshTokenIat: Math.floor((now - 60_000) / 1000),
+			refreshTokenLifetime: 1800,
+		};
 
-		const result = await refresh(START_TIME + SESSION_USER_REFRESH_INTERVAL_MS);
+		const result = await refresh(now);
+
+		assert.deepStrictEqual(result, testUser);
+		// Not extended: nothing is stored and AuthZ is not called
+		assert.strictEqual(session.userRefreshedAt, START_TIME);
+		assert.strictEqual(saveCalls, 0);
+		assert.strictEqual(userInfoCalls, 0);
+	});
+
+	it('reports an expired session, without calling AuthZ, when the OIDC provider cannot be reached and the refresh token has expired', async () => {
+		oidcRefreshFails = true;
+		const now = START_TIME + SESSION_USER_REFRESH_INTERVAL_MS;
+		// Issued 31 minutes ago, with a 30 minute lifetime
+		session.account = {
+			...testAccount,
+			refreshTokenIat: Math.floor((now - 31 * 60_000) / 1000),
+			refreshTokenLifetime: 1800,
+		};
+
+		const result = await refresh(now);
 
 		assert.strictEqual(result, undefined);
 		// The session is left for the caller to reset
