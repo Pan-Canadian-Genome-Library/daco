@@ -36,6 +36,12 @@ export interface CheckboxGroupOptions {
 interface CheckboxGroup extends BasicFormFieldProps {
 	gap?: number;
 	options: CheckboxGroupOptions[];
+	/**
+	 * Called after the react-hook-form value is updated, so `getValues()` already returns the new selection.
+	 * A section must save its value from here, not from the parent Form's `onBlur`: Safari does not focus
+	 * checkboxes on click, so blur never fires there and the section's changes would be lost.
+	 */
+	onChange?: () => void;
 }
 
 const CheckboxGroup = <T extends FieldValues>(props: UseControllerProps<T> & CheckboxGroup) => {
@@ -55,7 +61,14 @@ const CheckboxGroup = <T extends FieldValues>(props: UseControllerProps<T> & Che
 						validateTrigger="onChange"
 						initialValue={field.value}
 					>
-						<Checkbox.Group {...field} style={{ width: '100%', gap: props.gap ? `${props.gap}px` : token.marginSM }}>
+						<Checkbox.Group
+							{...field}
+							onChange={(value) => {
+								field.onChange(value);
+								props.onChange?.();
+							}}
+							style={{ width: '100%', gap: props.gap ? `${props.gap}px` : token.marginSM }}
+						>
 							{props.options.map((checkbox) => (
 								<Row
 									key={`checkbox-${checkbox.value}`}

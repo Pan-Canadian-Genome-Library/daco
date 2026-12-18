@@ -46,11 +46,7 @@ const Appendices = () => {
 	const { t: translate } = useTranslation();
 	const { isEditMode, revisions, dacComments, disabledDacComments } = useOutletContext<ApplicationOutletContext>();
 	const { state, dispatch } = useApplicationContext();
-	const {
-		control,
-		getValues,
-		formState: { isDirty },
-	} = useForm<Nullable<AppendicesSchemaType>>({
+	const { control, getValues } = useForm<Nullable<AppendicesSchemaType>>({
 		defaultValues: {
 			acceptedAppendices: state.fields.acceptedAppendices,
 		},
@@ -82,7 +78,7 @@ const Appendices = () => {
 				},
 				formState: {
 					...state.formState,
-					isDirty,
+					isDirty: true,
 				},
 			},
 		});
@@ -102,19 +98,18 @@ const Appendices = () => {
 					<RevisionsAlert sectionRevisions={revisions['appendices']} />
 				</Row>
 				<SectionContent title={translate('appendices.section1')} showDivider={false}>
-					<Form
-						form={form}
-						onBlur={() => {
-							if (canEdit) {
-								onSubmit();
-							}
-						}}
-					>
+					<Form form={form}>
 						<CheckboxGroup
 							control={control}
 							rule={rule}
 							name="acceptedAppendices"
 							disabled={!canEdit}
+							onChange={() => {
+								// Save on change, not on the Form's onBlur: Safari doesn't focus checkboxes on click, so blur never fires there.
+								if (canEdit) {
+									onSubmit();
+								}
+							}}
 							gap={50}
 							options={[
 								{
