@@ -17,13 +17,53 @@
  * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+import { authConfig } from '@/config/authConfig.ts';
+import { refreshUserSession } from '@/external/oidcAuthNClient.ts';
 import { getUserInformation } from '@/external/pcglAuthZClient.ts';
 import BaseLogger from '@/logger.js';
-import { convertToSessionDacAuthorizations } from '@/utils/aliases.ts';
-import type { SessionUser } from '@pcgl-daco/validation';
+import { convertToSessionAccount, convertToSessionDacAuthorizations } from '@/utils/aliases.ts';
+import { type AsyncResult, failure, success } from '@/utils/results.ts';
+import type { SessionAccount, SessionUser } from '@pcgl-daco/validation';
 import { type Request } from 'express';
 
 const logger = BaseLogger.forModule('refreshSessionUser');
+
+/**
+ * Uses the session refresh token to get new user tokens from the OIDC provider and stores them in the session.
+ *
+ * The new tokens are stored because they come with a new 30 minute expiry: this is what keeps the session alive.
+ * The provider does not invalidate the previous refresh token, so concurrent renewals are safe.
+ *
+ * @param session - The request session
+ * @returns the new session account. Fails with INVALID_TOKEN when the provider rejects the refresh token as invalid
+ * (most likely expired), and with SYSTEM_ERROR when the session has no account or the provider could not renew the
+ * tokens (e.g. it cannot be reached).
+ */
+const refreshSessionAccount = async (
+	session: Request['session'],
+): AsyncResult<SessionAccount, 'INVALID_TOKEN' | 'SYSTEM_ERROR'> => {
+	const { account } = session;
+	if (!account) {
+		return failure('SYSTEM_ERROR', 'The session has no user tokens to renew.');
+	}
+
+	const tokenResponse = await refreshUserSession(authConfig, { refreshToken: account.refreshToken });
+	if (!tokenResponse.success) {
+		// Already logged by refreshUserSession
+		return tokenResponse;
+	}
+
+	const refreshedAccount = convertToSessionAccount(tokenResponse.data);
+	if (!refreshedAccount.success) {
+		logger.error(`Unable to store the refreshed user tokens: ${refreshedAccount.message}`);
+		return failure('SYSTEM_ERROR', refreshedAccount.message);
+	}
+
+	session.account = refreshedAccount.data;
+	session.save();
+
+	return success(refreshedAccount.data);
+};
 
 /**
  * Reloads the information of the logged in user (groups, dac_authorizations and other properties) from the AuthZ service
@@ -32,8 +72,11 @@ const logger = BaseLogger.forModule('refreshSessionUser');
  * The session user is only populated at login, so changes made afterwards (e.g. dac_authorizations granted when an
  * application is approved, or group membership changes) are not visible until the user is refreshed.
  *
- * - Returns undefined when there is no logged in user.
+ * - Returns undefined when there is no logged in user, or when the OIDC provider rejects the refresh token as invalid.
+ * - When the OIDC provider cannot be reached, the session user is returned unchanged and the session is not extended
+ *   for as long as the current refresh token has not expired. Once it has, returns undefined.
  * - Skips AuthZ when the user was refreshed less than `refreshIntervalMs` ago.
+ * - Otherwise renews the user tokens with the OIDC provider first, then loads the user from AuthZ.
  * - When AuthZ cannot be reached the session user is returned unchanged, to be retried on the next call.
  *
  * @param session - The request session
@@ -55,7 +98,23 @@ export const refreshSessionUser = async (
 		return user;
 	}
 
-	const pcglAuthzResponse = await getUserInformation(account.accessToken);
+	// AuthZ is called with the refresh token as Bearer: it is the token AuthZ accepts, and it expires after 30 minutes.
+	// Renew the user tokens before calling AuthZ. This is the only renewal: once AuthZ rejects the refresh token as
+	// expired, the OIDC provider rejects it too, so there is nothing to retry with.
+	const renewedAccount = await refreshSessionAccount(session);
+	if (!renewedAccount.success) {
+		if (renewedAccount.error === 'INVALID_TOKEN') {
+			return undefined;
+		}
+
+		// SYSTEM_ERROR: possibly a temporary connection issue rather than a user auth issue. Keep the user logged in
+		// while the current refresh token is still valid, without extending the session: the renewal did not happen.
+		const refreshTokenExpiresAt = (account.refreshTokenIat + account.refreshTokenLifetime) * 1000;
+		return now < refreshTokenExpiresAt ? user : undefined;
+	}
+	const bearerToken = renewedAccount.data.refreshToken;
+
+	const pcglAuthzResponse = await getUserInformation(bearerToken);
 
 	if (!pcglAuthzResponse.success) {
 		logger.error(`Unable to refresh the session user from the AuthZ service: ${pcglAuthzResponse.message}`);

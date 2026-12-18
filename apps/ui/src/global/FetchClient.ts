@@ -17,8 +17,11 @@
  * ANY WAY OUT OF THE USE OF THIS SOFTWARE, EVEN IF ADVISED OF THE POSSIBILITY OF SUCH DAMAGE.
  */
 
+import { notifySessionExpired } from './sessionExpiry';
+
 /**
  * A wrapper for `fetch`, used to append the application API URL to all fetch calls.
+ * A 401 Unauthorized response is reported with `notifySessionExpired`.
  * @param resource This defines the resource that you wish to fetch. This can be a string or a `URL` object — that provides the URL of the resource you want to fetch. Important - prepend your request URLs with `/`
  * @param options A `RequestInit` object containing any custom settings that you want to apply to the request.
  * @returns A promise containing a `Response` object.
@@ -36,6 +39,13 @@ async function fetchClient(resource: string | URL, options?: RequestInit): Promi
 		resource.hostname = applicationAPIPrefix;
 	}
 
-	return await fetch(resource, { headers: headers, ...options });
+	const response = await fetch(resource, { headers: headers, ...options });
+
+	// The server answers 401 when there is no logged in user, e.g. when the session expired
+	if (response.status === 401) {
+		notifySessionExpired();
+	}
+
+	return response;
 }
 export { fetchClient as fetch };
