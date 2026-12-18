@@ -32,6 +32,8 @@ const useGetUser = () => {
 
 			return await response.json();
 		},
+		// `UserProvider` refreshes the session on window focus, and that refresh returns the user and updates this query
+		refetchOnWindowFocus: false,
 	});
 };
 

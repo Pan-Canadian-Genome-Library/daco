@@ -20,7 +20,6 @@
 import { Alert, Col, Flex, Layout, Row, theme } from 'antd';
 import { useTranslation } from 'react-i18next';
 
-import useRefreshUser from '@/api/mutations/useRefreshUser';
 import useGetApplicationList from '@/api/queries/useGetApplicationList';
 
 import ContentWrapper, { contentWrapperStyles } from '@/components/layouts/ContentWrapper';
@@ -44,7 +43,6 @@ const DashboardPage = () => {
 	const { user } = useUserContext();
 	const [expiresAt, setExpiresAt] = useState<Date | undefined>(undefined);
 	const showDeviceRestriction = minWidth <= 1024;
-	const { mutate: refreshUser } = useRefreshUser();
 
 	const { data: applicationData, error } = useGetApplicationList({
 		sort: [
@@ -56,17 +54,6 @@ const DashboardPage = () => {
 		pageSize: 100,
 		isApplicantView: true,
 	});
-
-	useEffect(() => {
-		// DAC authorizations change after login (e.g. when an application is approved or revoked),
-		// reload them when the dashboard is opened and whenever the window regains focus.
-		const onFocus = () => refreshUser();
-
-		onFocus();
-		window.addEventListener('focus', onFocus);
-
-		return () => window.removeEventListener('focus', onFocus);
-	}, [refreshUser]);
 
 	useEffect(() => {
 		// Determine any expiration date from the user's DAC authorizations
