@@ -133,11 +133,13 @@ export const fetchAuthZResource = async (resource: string, token?: string, optio
 		try {
 			const response = await _fetchFromAuthZ();
 
-			// AuthZ answers 401 when it rejects the user's Bearer token (most likely expired): retrying with the same token
-			// would fail the same way
-			if (!response.ok && response.status !== 401 && attempt < AUTHZ_FETCH_RETRIES) {
-				if (response.status === 403) {
-					// AuthZ answers 403 when the X-Service-Token has expired (ServiceTokenError)
+			// AuthZ answers 403 when the X-Service-Token has expired (ServiceTokenError): refresh it and retry.
+			const isServiceTokenExpired = response.status === 403;
+			// 5xx responses are unexpected, retry it.
+			const isServerError = response.status >= 500;
+
+			if ((isServiceTokenExpired || isServerError) && attempt < AUTHZ_FETCH_RETRIES) {
+				if (isServiceTokenExpired) {
 					logger.info(`[AUTHZ]: ${resource} returned 403. Refreshing the service token before retrying.`);
 					await refreshAuthZServiceToken();
 				}
