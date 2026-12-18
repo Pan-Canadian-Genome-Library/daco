@@ -33,6 +33,7 @@ export const oidcTokenResponseSchema = z.object({
 	access_token: z.string(),
 	refresh_token: z.string(),
 	refresh_token_iat: z.number(),
+	refresh_token_lifetime: z.number(),
 	id_token: z.string(),
 });
 export type OIDCTokenResponse = z.infer<typeof oidcTokenResponseSchema>;
@@ -162,6 +163,7 @@ export const sessionAccount = z.object({
 	accessToken: z.string(),
 	refreshToken: z.string(),
 	refreshTokenIat: z.number().int(),
+	refreshTokenLifetime: z.number().int(),
 });
 export type SessionAccount = z.infer<typeof sessionAccount>;
 

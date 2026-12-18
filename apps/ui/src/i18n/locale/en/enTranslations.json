@@ -1,7 +1,11 @@
 {
 	"global": {
 		"login": {
-			"loggingIn": "Logging you in..."
+			"loggingIn": "Logging you in...",
+			"sessionExpired": {
+				"title": "Your session has expired.",
+				"description": "Please log in again to continue."
+			}
 		},
 		"loginError": {
 			"title": "Unable to Login.",
