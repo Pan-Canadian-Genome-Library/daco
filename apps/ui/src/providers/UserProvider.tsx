@@ -24,6 +24,7 @@ import { createContext, useContext, type PropsWithChildren } from 'react';
 import { SessionUser } from '@pcgl-daco/validation';
 
 import useGetUser from '@/api/queries/useGetUser';
+import { useSessionManager } from '@/global/hooks/useSessionManager';
 
 type UserState = {
 	isLoading: boolean;
@@ -40,6 +41,9 @@ const UserContext = createContext<UserState>({
 
 export function UserProvider({ children }: PropsWithChildren) {
 	const { data, isLoading, refetch } = useGetUser();
+	const isLoggedIn = !isLoading && !!data?.user;
+
+	useSessionManager(isLoggedIn);
 
 	const refresh = () => {
 		refetch();
@@ -49,7 +53,7 @@ export function UserProvider({ children }: PropsWithChildren) {
 		user: data?.user,
 		isLoading,
 		refresh,
-		isLoggedIn: !isLoading && !!data?.user,
+		isLoggedIn,
 	};
 
 	return <UserContext.Provider value={initialUserState}>{children}</UserContext.Provider>;

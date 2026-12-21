@@ -186,7 +186,9 @@ authRouter.get('/token', async (request, response) => {
 		});
 
 		if ('error' in refreshTokenResponse) {
-			throw new ExternalAuthError(refreshTokenResponse.error, refreshTokenResponse.message);
+			// The login error page only describes SYSTEM_ERROR for this step: a refresh token issued moments ago
+			// being rejected is not something the user can act on differently
+			throw new ExternalAuthError('SYSTEM_ERROR', refreshTokenResponse.message);
 		}
 
 		const pcglAuthzResponse = await pcglAuthZClient.getUserInformation(refreshTokenResponse.data.access_token);
@@ -271,6 +273,8 @@ authRouter.post(
 		const user = await refreshSessionUser(request.session, serverConfig.SESSION_USER_REFRESH_INTERVAL_MS);
 
 		if (!user) {
+			// No logged in user, or the session expired: clear whatever is left of it so the user must log in again
+			resetSession(request.session);
 			response.status(401).json({ error: 'UNAUTHORIZED', message: 'User is not logged in.' });
 			return;
 		}
