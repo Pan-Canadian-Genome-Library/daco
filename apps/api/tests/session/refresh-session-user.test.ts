@@ -25,13 +25,18 @@ import type { SessionAccount, SessionUser } from '@pcgl-daco/validation';
 import axios, { AxiosError, type AxiosResponse } from 'axios';
 import { type Request } from 'express';
 
-type TestSession = Pick<Request['session'], 'user' | 'account' | 'userRefreshedAt'> & { save: () => void };
+type TestSession = Pick<Request['session'], 'user' | 'account' | 'userRefreshedAt'> & {
+	cookie: { expires: Date };
+	save: () => void;
+	touch: () => void;
+};
 
 const START_TIME = 1_000_000;
 
 // The AuthZ client keeps its service token between tests, so every issued service token gets a unique name
 let issuedServiceTokens = 0;
 const SESSION_USER_REFRESH_INTERVAL_MS = 60_000;
+const SESSION_MAX_AGE = 30 * 60_000;
 
 const staleAuthorization = {
 	studyId: 'study1',
@@ -86,6 +91,8 @@ describe('refreshSessionUser', () => {
 	let serviceTokenCalls: number;
 	let oidcRefreshCalls: number;
 	let saveCalls: number;
+	// Seconds the session store would keep the session for, at each save: it deletes the session at 0 or less
+	let savedStoreTtls: number[];
 	let session: TestSession;
 
 	const jsonResponse = (body: unknown, status = 200) =>
@@ -112,12 +119,20 @@ describe('refreshSessionUser', () => {
 		serviceTokenCalls = 0;
 		oidcRefreshCalls = 0;
 		saveCalls = 0;
+		savedStoreTtls = [];
 		session = {
 			user: { ...testUser },
 			account: { ...testAccount },
 			userRefreshedAt: START_TIME,
+			// The expiry loaded from the store is only rewritten by a save: past the first SESSION_MAX_AGE it is stale
+			cookie: { expires: new Date(Date.now() - 60_000) },
 			save: () => {
 				saveCalls++;
+				// As connect-redis computes the TTL
+				savedStoreTtls.push(Math.ceil((session.cookie.expires.getTime() - Date.now()) / 1000));
+			},
+			touch: () => {
+				session.cookie.expires = new Date(Date.now() + SESSION_MAX_AGE);
 			},
 		};
 
@@ -290,6 +305,17 @@ describe('refreshSessionUser', () => {
 			refreshTokenIat: 2,
 			refreshTokenLifetime: 1800,
 		});
+	});
+
+	it('saves the session with a fresh expiry, so the store keeps it', async () => {
+		await refresh(START_TIME + SESSION_USER_REFRESH_INTERVAL_MS);
+
+		// Saved once for the renewed user tokens, once for the refreshed user
+		assert.strictEqual(savedStoreTtls.length, 2);
+		assert.ok(
+			savedStoreTtls.every((ttl) => ttl > 0),
+			`expected positive TTLs, got ${savedStoreTtls}`,
+		);
 	});
 
 	it('does not renew the user tokens within the refresh interval', async () => {

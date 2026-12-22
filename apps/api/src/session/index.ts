@@ -20,6 +20,9 @@
 import type { SessionAccount, SessionUser } from '@pcgl-daco/validation';
 import { type Request } from 'express';
 
+import { saveSession } from './saveSession.js';
+
+export { saveSession } from './saveSession.js';
 export { default as sessionMiddleware } from './sessionMiddleware.js';
 
 declare module 'express-session' {
@@ -38,5 +41,5 @@ export function resetSession(session: Request['session']) {
 	session.user = undefined;
 	session.account = undefined;
 	session.userRefreshedAt = undefined;
-	session.save();
+	saveSession(session);
 }
