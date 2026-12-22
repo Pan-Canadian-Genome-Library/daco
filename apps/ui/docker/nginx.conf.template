@@ -5,6 +5,13 @@ server {
  etag   on;
  client_max_body_size 6M;
 
+ # Health check for Kubernetes liveness/readiness probes; not logged to keep access logs clean
+ location = /healthz {
+   access_log off;
+   default_type text/plain;
+   return 200 "ok";
+ }
+
  location /api/ {
    rewrite /api/(.*) /$1  break;
    proxy_pass $API_URL;
