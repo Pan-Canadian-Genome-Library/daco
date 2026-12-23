@@ -22,8 +22,8 @@ import { type Request } from 'express';
 
 import { saveSession } from './saveSession.js';
 
-export { saveSession } from './saveSession.js';
 export { default as sessionMiddleware } from './sessionMiddleware.js';
+export { saveSession };
 
 declare module 'express-session' {
 	interface SessionData {
