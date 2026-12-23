@@ -21,6 +21,7 @@ import { authConfig } from '@/config/authConfig.ts';
 import { refreshUserSession } from '@/external/oidcAuthNClient.ts';
 import { getUserInformation } from '@/external/pcglAuthZClient.ts';
 import BaseLogger from '@/logger.js';
+import { saveSession } from '@/session/saveSession.ts';
 import { convertToSessionAccount, convertToSessionDacAuthorizations } from '@/utils/aliases.ts';
 import { type AsyncResult, failure, success } from '@/utils/results.ts';
 import type { SessionAccount, SessionUser } from '@pcgl-daco/validation';
@@ -60,7 +61,7 @@ const refreshSessionAccount = async (
 	}
 
 	session.account = refreshedAccount.data;
-	session.save();
+	saveSession(session);
 
 	return success(refreshedAccount.data);
 };
@@ -129,7 +130,7 @@ export const refreshSessionUser = async (
 
 	session.user = refreshedUser;
 	session.userRefreshedAt = now;
-	session.save();
+	saveSession(session);
 
 	return refreshedUser;
 };

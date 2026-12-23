@@ -28,7 +28,7 @@ import * as oidcAuthClient from '@/external/oidcAuthNClient.ts';
 import * as pcglAuthZClient from '@/external/pcglAuthZClient.ts';
 import BaseLogger from '@/logger.js';
 import { type ResponseWithData } from '@/routes/types.ts';
-import { resetSession } from '@/session/index.js';
+import { resetSession, saveSession } from '@/session/index.js';
 import { refreshSessionUser } from '@/session/refreshSessionUser.ts';
 import { convertToSessionAccount, convertToSessionUser } from '@/utils/aliases.ts';
 import { type SessionUser, type SessionUserResponse } from '@pcgl-daco/validation';
@@ -62,7 +62,7 @@ authRouter.get('/login', (request, response) => {
 	}
 
 	// Ensure the user has an active session.
-	request.session.save();
+	saveSession(request.session);
 
 	const onSuccessRedirect = getOauthRedirectUri(serverConfig.UI_HOST);
 
@@ -215,7 +215,7 @@ authRouter.get('/token', async (request, response) => {
 		request.session.user = sessionUserAliasing.data;
 		request.session.userRefreshedAt = Date.now();
 
-		request.session.save();
+		saveSession(request.session);
 	} catch (error) {
 		logger.error(`Error thrown while going through authentication and authorization flow: `, error);
 
